@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<title>פודקאסט הלילה</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M20 5a11 11 0 1 0 7 17A10 10 0 0 1 20 5z' fill='%238da6dc'/%3E%3C/svg%3E">
+<style>
+:root{
+  --black:#000000;
+  --panel:#090b13;
+  --panel-2:#10131f;
+  --line:#1e2333;
+  --text:#aeb3c6;
+  --muted:#7b8198;
+  --blue:#8aa4da;
+  --violet:#ab94d6;
+  --deep:#1a2750;
+  --deep-line:#2f4179;
+  --deep-text:#c2cdec;
+  --rose:#c08d98;
+  --sans:"Noto Sans Hebrew","Heebo","Assistant",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Noto Serif Hebrew","Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;
+  --dock-h:0px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--black);color-scheme:dark;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+html:has(dialog[open]){overflow:hidden}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;background:var(--black);color:var(--text);
+  font:400 1rem/1.55 var(--sans);overscroll-behavior-y:none;
+  -webkit-tap-highlight-color:transparent;
+}
+[hidden]{display:none !important}
+button,input,select,textarea{font:inherit;color:inherit}
+button,label,select,input{touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.38}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+h1,h2,p{margin:0}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- header ---------- */
+.top{
+  position:sticky;top:0;z-index:20;background:var(--black);
+  padding:calc(6px + env(safe-area-inset-top)) 16px 6px;
+}
+.top-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:4px}
+.brand{font:500 1.18rem/1.2 var(--serif);color:var(--text);margin-inline-end:auto}
+.ghost{
+  min-height:48px;min-width:48px;padding:0 10px;border:0;background:transparent;color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:.95rem;
+}
+.ghost:active{background:var(--panel-2);color:var(--text)}
+
+/* ---------- layout ---------- */
+main{
+  max-width:560px;margin:0 auto;padding:8px 16px calc(40px + var(--dock-h) + env(safe-area-inset-bottom));
+}
+.block{margin-top:34px}
+.label{display:block;font-size:.95rem;color:var(--muted);margin-bottom:10px}
+.label-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.label-row .label{margin:0}
+
+/* ---------- stage: captions + dial ---------- */
+.stage{padding-top:14px}
+.stage-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:30px}
+.who{font-size:1.05rem;font-weight:600;color:var(--muted)}
+.who small{font-size:.88rem;font-weight:400;color:var(--muted);margin-inline-start:8px}
+.count{font-size:.95rem;color:var(--muted);font-variant-numeric:tabular-nums;direction:ltr}
+.line{
+  font:400 clamp(1.42rem,6.2vw,1.85rem)/1.5 var(--serif);
+  min-height:12rem;margin-top:10px;overflow-wrap:anywhere;color:var(--text);
+}
+.stage[data-speaker="A"] .who{color:var(--blue)}
+.stage[data-speaker="B"] .who{color:var(--violet)}
+.stage[data-speaker="A"] .line{color:#b3bfdc}
+.stage[data-speaker="B"] .line{color:#c0b6d8}
+.stage[data-dim="1"] .line{color:var(--muted)}
+
+.dial{position:relative;height:52px;margin-top:18px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.dial::after{ /* the needle */
+  content:"";position:absolute;inset-block:0;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:#c9d1ea;
+}
+.scale{
+  position:absolute;right:50%;margin-right:-1.5px;top:0;height:100%;display:flex;align-items:center;gap:6px;
+  transition:transform .45s cubic-bezier(.3,.7,.2,1);will-change:transform;
+}
+.scale i{width:3px;border-radius:3px;background:var(--muted);opacity:.75;flex:none}
+.scale i[data-s="A"]{background:var(--blue)}
+.scale i[data-s="B"]{background:var(--violet)}
+.scale i.past{opacity:.28}
+.dial.seek .scale{animation:seek 5.5s ease-in-out infinite alternate}
+@keyframes seek{0%{transform:translateX(20px)}35%{transform:translateX(210px)}55%{transform:translateX(150px)}100%{transform:translateX(330px)}}
+.progress{margin-top:8px;font-size:.95rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---------- composer ---------- */
+.ask{display:block;font:400 clamp(1.7rem,7.6vw,2.2rem)/1.3 var(--serif);color:var(--text);margin-bottom:16px}
+.topic-row{display:flex;gap:12px;align-items:stretch}
+textarea,.field,select{
+  width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--text);
+  padding:12px 14px;min-height:48px;
+}
+textarea{min-height:104px;resize:vertical;font-size:1.1rem;line-height:1.5}
+textarea::placeholder,.field::placeholder{color:#646a80}
+textarea:focus,.field:focus,select:focus{border-color:var(--deep-line);outline:none}
+.mic{
+  flex:none;width:84px;border:1px solid var(--line);border-radius:42px;background:var(--panel-2);color:var(--blue);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.85rem;
+}
+.mic svg{width:32px;height:32px}
+.mic[aria-pressed="true"]{background:var(--deep);border-color:var(--deep-line);color:var(--deep-text)}
+.mic[aria-pressed="true"] svg{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45}}
+.quiet{
+  min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:24px;background:transparent;color:var(--violet);
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+}
+.quiet:active{background:var(--panel-2)}
+.wide{width:100%}
+.surprise{margin-top:12px}
+
+/* radio groups drawn as pills */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0}
+.pills{display:grid;gap:8px}
+.pills.c3{grid-template-columns:repeat(3,1fr)}
+.pills.c5{grid-template-columns:repeat(5,1fr)}
+.pills.c2{grid-template-columns:repeat(2,1fr)}
+.pill{position:relative;display:block}
+.pill input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pill span{
+  min-height:52px;padding:7px 10px;border:1px solid var(--line);border-radius:26px;background:var(--black);color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25;
+}
+.pill small{font-size:.8rem;margin-top:2px;color:inherit;opacity:.85}
+.pills.rows .pill span{align-items:flex-start;text-align:start;padding:10px 22px;min-height:60px;border-radius:30px}
+.pills.rows .pill b{font-weight:500;font-size:1.04rem}
+.pill input:checked + span{background:var(--deep);border-color:var(--deep-line);color:var(--deep-text)}
+.pill input:focus-visible + span{outline:2px solid var(--blue);outline-offset:3px}
+
+.main-btn{
+  width:100%;min-height:64px;margin-top:28px;border:1px solid var(--deep-line);border-radius:32px;background:var(--deep);color:var(--deep-text);
+  font-size:1.2rem;font-weight:600;
+}
+.main-btn:active{background:#21315f}
+
+/* ---------- sliders ---------- */
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:14px}
+.slider-row output{min-width:3.2em;text-align:end;color:var(--muted);font-variant-numeric:tabular-nums;direction:ltr}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:48px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#5b6da3;border:0}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#5b6da3;border:0}
+.hint{font-size:.9rem;color:var(--muted);margin-top:10px}
+
+/* ---------- dock ---------- */
+.dock{
+  position:fixed;inset-inline:0;bottom:0;z-index:25;background:var(--black);border-top:1px solid var(--line);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.dock-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;direction:ltr}
+.key{
+  min-height:68px;border:0;background:transparent;color:var(--muted);border-radius:14px;padding:4px 0;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-size:.78rem;direction:rtl;
+}
+.key:active{color:var(--text)}
+.key svg{width:28px;height:28px}
+.key.play .disc{
+  width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--deep);border:1px solid var(--deep-line);color:var(--deep-text);
+}
+.key.play{gap:3px;color:var(--text)}
+
+/* ---------- notice ---------- */
+.notice{
+  position:fixed;z-index:30;inset-inline:12px;bottom:calc(12px + var(--dock-h) + env(safe-area-inset-bottom));
+  max-width:536px;margin-inline:auto;background:var(--panel-2);border:1px solid var(--line);border-radius:18px;
+  padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+}
+.notice[data-kind="error"]{border-color:#4a2f38}
+.notice[data-kind="error"] p{color:var(--rose)}
+.notice p{flex:1 1 12rem;line-height:1.45}
+.notice .ghost{color:var(--blue);padding:0 12px}
+
+/* ---------- dialogs ---------- */
+dialog{
+  width:100%;max-width:560px;max-height:92vh;max-height:92dvh;margin:auto auto 0;padding:0;border:1px solid var(--line);border-bottom:0;
+  border-radius:24px 24px 0 0;background:var(--panel);color:var(--text);overflow:hidden;
+}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.sheet{display:flex;flex-direction:column;min-height:0;flex:1}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 6px}
+.sheet-head h2{font:500 1.3rem/1.3 var(--serif)}
+.sheet-body{overflow-y:auto;overscroll-behavior:contain;padding:8px 20px calc(28px + env(safe-area-inset-bottom))}
+.set{margin-top:22px}
+.set:first-child{margin-top:4px}
+.with-btn{display:flex;gap:8px}
+.with-btn > :first-child{flex:1;min-width:0}
+.with-btn .quiet{flex:none;padding:0 16px;color:var(--blue)}
+.ltr{direction:ltr;text-align:left}
+.result{margin-top:12px;line-height:1.5}
+.result[data-ok="1"]{color:#8fb3a4}
+.result[data-ok="0"]{color:var(--rose)}
+.models{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sheet a{color:var(--blue)}
+
+.ep{padding:18px 0;border-top:1px solid var(--line)}
+.ep:first-child{border-top:0;padding-top:6px}
+.ep-title{font:400 1.2rem/1.4 var(--serif);overflow-wrap:anywhere}
+.ep-meta{font-size:.9rem;color:var(--muted);margin-top:4px}
+.ep-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ep-btns .quiet{color:var(--blue);padding:0 16px}
+.ep-btns .del{color:var(--muted);margin-inline-start:auto}
+.ep-btns .del.sure{color:var(--rose);border-color:#4a2f38}
+.empty{padding:24px 0 12px;color:var(--muted)}
+
+/* ---------- sleep screen ---------- */
+.blackout{
+  position:fixed;inset:0;z-index:1000;background:#000000;cursor:none;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.blackout > div{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#2b2e3b;font-size:.85rem;line-height:1.7;white-space:nowrap;
+}
+.blackout .hint-tap{color:#2b2e3b;font-size:.8rem;margin:0;transition:opacity 1.2s}
+.blackout .hint-tap.gone{opacity:0}
+
+@media (max-width:339px){
+  .pills.c5{grid-template-columns:repeat(3,1fr)}
+  .key{font-size:.7rem}
+}
+@media (min-width:640px){
+  dialog{margin:auto;border-bottom:1px solid var(--line);border-radius:24px}
+  .line{min-height:9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1.5l3.6 3.6L8.7 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.2 2.5.8-1.3-3.5-2.1V8H12z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.3 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.7L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.7l2 3.4c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.4l.3-2.7a7.7 7.7 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7l-1.4-1.4L9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z" transform="translate(1.4)"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14.5a3.5 3.5 0 0 0 3.5-3.5V5.5a3.5 3.5 0 1 0-7 0V11a3.5 3.5 0 0 0 3.5 3.5zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11h-2z"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><path d="M12 2l2.3 6.6L21 11l-6.7 2.4L12 20l-2.3-6.6L3 11l6.7-2.4L12 2zm7 13 .9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2.2v12H6zM9.5 12 18 6v12z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15.8 6H18v12h-2.2zM14.5 12 6 18V6z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6.5 6.5h11v11h-11z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M14.5 3a9.2 9.2 0 1 0 6.4 14.6A8.4 8.4 0 0 1 14.5 3z"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="top">
+    <div class="top-in">
+      <h1 class="brand">פודקאסט הלילה</h1>
+      <button class="ghost" id="btnHistory" type="button"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>היסטוריה</button>
+      <button class="ghost" id="btnSettings" type="button" aria-label="הגדרות"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" id="stage" aria-label="מה נאמר עכשיו" hidden>
+      <div class="stage-head">
+        <p class="who" id="who"></p>
+        <p class="count" id="stageTimer" hidden></p>
+      </div>
+      <p class="line" id="line"></p>
+      <div class="dial" id="dial" role="progressbar" aria-label="התקדמות בפרק" aria-valuemin="0"><div class="scale" id="scale"></div></div>
+      <p class="progress" id="progress"></p>
+    </section>
+
+    <section class="block" aria-labelledby="askLabel" id="composer">
+      <label class="ask" id="askLabel" for="topic">על מה נדבר הלילה?</label>
+      <div class="topic-row">
+        <textarea id="topic" maxlength="400" rows="3" placeholder="למשל: למה הזמן זורם רק קדימה"></textarea>
+        <button class="mic" id="btnMic" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span id="micText">הקלט</span></button>
+      </div>
+      <button class="quiet wide surprise" id="btnSurprise" type="button"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg>הפתיעו אותי</button>
+
+      <fieldset class="block">
+        <legend class="label">סגנון השיחה</legend>
+        <div class="pills rows">
+          <label class="pill"><input type="radio" name="style" value="debate"><span><b>ויכוח סוער</b><small>אופטימיסט מול ספקן</small></span></label>
+          <label class="pill"><input type="radio" name="style" value="calm"><span><b>שיחה רגועה להירדמות</b><small>עמוקה, איטית ופילוסופית</small></span></label>
+          <label class="pill"><input type="radio" name="style" value="expert"><span><b>מומחה וסקרן</b><small>שאלות חדות ותשובות מרתקות</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend class="label">אורך</legend>
+        <div class="pills c3">
+          <label class="pill"><input type="radio" name="length" value="short"><span>קצר<small>כשתי דקות</small></span></label>
+          <label class="pill"><input type="radio" name="length" value="medium"><span>בינוני<small>כעשר דקות</small></span></label>
+          <label class="pill"><input type="radio" name="length" value="long"><span>ארוך<small>עד שעוצרים</small></span></label>
+        </div>
+      </fieldset>
+
+      <button class="main-btn" id="btnCreate" type="button">צור והפעל</button>
+    </section>
+
+    <fieldset class="block">
+      <legend class="sr">טיימר כיבוי</legend>
+      <div class="label-row"><span class="label" aria-hidden="true">טיימר כיבוי, בדקות</span><span class="count" id="timerText"></span></div>
+      <div class="pills c5">
+        <label class="pill"><input type="radio" name="timer" value="0"><span>ללא</span></label>
+        <label class="pill"><input type="radio" name="timer" value="15"><span>15</span></label>
+        <label class="pill"><input type="radio" name="timer" value="30"><span>30</span></label>
+        <label class="pill"><input type="radio" name="timer" value="45"><span>45</span></label>
+        <label class="pill"><input type="radio" name="timer" value="60"><span>60</span></label>
+      </div>
+    </fieldset>
+
+    <button class="quiet wide block" id="btnSleep" type="button"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>מסך שינה</button>
+
+    <footer>
+      <fieldset class="block">
+        <legend class="label">רעש רקע</legend>
+        <div class="pills c2">
+          <label class="pill"><input type="radio" name="noise" value="off"><span>כבוי</span></label>
+          <label class="pill"><input type="radio" name="noise" value="rain"><span>גשם עדין</span></label>
+          <label class="pill"><input type="radio" name="noise" value="brown"><span>רעש חום עמוק</span></label>
+          <label class="pill"><input type="radio" name="noise" value="white"><span>רעש לבן רך</span></label>
+        </div>
+      </fieldset>
+      <div class="slider-row">
+        <label for="noiseVol" class="label" style="margin:0">עוצמה</label>
+        <input type="range" id="noiseVol" min="0" max="100" step="1">
+        <output id="noiseVolOut" for="noiseVol"></output>
+      </div>
+      <p class="hint" id="noiseHint" hidden>הרעש יתחיל יחד עם ההפעלה.</p>
+    </footer>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="שליטה בהשמעה" hidden>
+    <div class="dock-in">
+      <button class="key" id="btnStop" type="button"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg>עצירה</button>
+      <button class="key" id="btnPrev" type="button"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg>שורה קודמת</button>
+      <button class="key play" id="btnPlay" type="button"><span class="disc"><svg class="i" aria-hidden="true"><use id="playIcon" href="#i-play"/></svg></span><span id="playText">המשך</span></button>
+      <button class="key" id="btnNext" type="button"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>דלג שורה</button>
+      <button class="key" id="btnSleep2" type="button"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>מסך שינה</button>
+    </div>
+  </nav>
+
+  <div class="notice" id="notice" role="status" hidden>
+    <p id="noticeText"></p>
+    <button class="ghost" id="noticeAct" type="button" hidden></button>
+    <button class="ghost" id="noticeClose" type="button" aria-label="סגור הודעה"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+</div>
+
+<dialog id="dlgHistory" aria-labelledby="hHistory">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="hHistory">היסטוריה</h2><button class="ghost" type="button" data-close aria-label="סגור"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body" id="historyList"></div>
+  </div>
+</dialog>
+
+<dialog id="dlgSettings" aria-labelledby="hSettings">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="hSettings">הגדרות</h2><button class="ghost" type="button" data-close aria-label="סגור"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="set">
+        <label class="label" for="apiKey">מפתח Gemini API</label>
+        <div class="with-btn">
+          <input class="field ltr" id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API key">
+          <button class="quiet" id="btnReveal" type="button" aria-pressed="false">הצג</button>
+        </div>
+        <p class="hint">מפתח יוצרים ב־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>. <span id="storeHint">הוא נשמר רק בדפדפן הזה ונשלח רק ל־Google.</span></p>
+      </div>
+      <div class="set">
+        <label class="label" for="model">שם המודל</label>
+        <input class="field ltr" id="model" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" list="modelList" placeholder="gemini-2.5-flash">
+        <datalist id="modelList"><option value="gemini-2.5-flash"></option><option value="gemini-3.5-flash-lite"></option><option value="gemini-3.8-flash"></option></datalist>
+      </div>
+      <div class="set">
+        <button class="quiet wide" id="btnTest" type="button" style="color:var(--blue)">בדוק חיבור</button>
+        <p class="result" id="testResult" role="status" hidden></p>
+        <div class="models" id="modelPicks" hidden></div>
+      </div>
+      <div class="set">
+        <label class="label" for="voiceA">הקול של דובר A</label>
+        <div class="with-btn"><select id="voiceA"></select><button class="quiet" id="tryA" type="button">השמע</button></div>
+      </div>
+      <div class="set">
+        <label class="label" for="voiceB">הקול של דובר B</label>
+        <div class="with-btn"><select id="voiceB"></select><button class="quiet" id="tryB" type="button">השמע</button></div>
+        <p class="hint" id="voiceHint"></p>
+      </div>
+      <div class="set">
+        <label class="label" for="rate">מהירות דיבור</label>
+        <div class="slider-row" style="margin:0"><input type="range" id="rate" min="0.8" max="1.25" step="0.05"><output id="rateOut" for="rate"></output></div>
+      </div>
+      <p class="hint">כל שינוי נשמר מיד.</p>
+    </div>
+  </div>
+</dialog>
+
+<div class="blackout" id="blackout" tabindex="-1" role="button" aria-label="מסך שינה. לחיצה כפולה לחזרה" hidden>
+  <div id="blackoutText"><span id="boTime"></span><br><span id="boWho"></span><p class="hint-tap" id="boHint">לחיצה כפולה לחזרה</p></div>
+</div>
+
+<noscript><p style="padding:24px;text-align:center">האפליקציה צריכה JavaScript כדי לפעול.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   Constants
+   ===================================================================== */
+const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/';
+const DEFAULT_MODEL = 'gemini-2.5-flash';
+const HISTORY_LIMIT = 10;
+const MEDIUM_TARGET_SEC = 600;
+const FADE_MS = 60000;
+const NEAR_END_MS = 20000;
+const REQUEST_TIMEOUT_MS = 45000;
+const CANCEL_GUARD_MS = 80;
+const TICK_PX = 9;
+
+const STYLES = {
+  debate: {
+    label: 'ויכוח סוער', roleA: 'אופטימיסט', roleB: 'ספקנית', rate: 1.03, gap: 260,
+    brief: 'ויכוח אינטלקטואלי סוער אבל מכבד. האופטימיסט נלהב ומביא אפשרויות, הספקנית דורשת הוכחות ומוצאת סדקים. כל תור מגיב ישירות לטענה שנאמרה רגע לפניו. מדי פעם אחד מהם מודה בנקודה טובה של השני. בלי העלבות ובלי צעקות.'
+  },
+  calm: {
+    label: 'שיחה רגועה להירדמות', roleA: 'מהרהר בקול', roleB: 'מקשיבה עמוקה', rate: 0.9, gap: 390,
+    brief: 'שיחה שקטה, איטית ופילוסופית שנועדה ללוות אדם אל השינה. משפטים רכים, דימויים מהטבע ומהלילה, סקרנות עדינה. בלי מתח, בלי הפתעות חדות, בלי סימני קריאה ובלי נושאים מטרידים. מותר להשתהות על רעיון אחד.'
+  },
+  expert: {
+    label: 'מומחה וסקרן', roleA: 'סקרן ששואל', roleB: 'מומחית שמסבירה', rate: 1, gap: 310,
+    brief: 'הסקרן שואל שאלות קצרות וחדות, בדיוק מה שמאזין חכם היה רוצה לשאול. המומחית עונה תשובות ברורות ומרתקות עם דוגמה מוחשית מחיי היומיום. כל תשובה פותחת את השאלה הבאה.'
+  }
+};
+const STYLE_KEYS = Object.keys(STYLES);
+const LENGTH_KEYS = ['short', 'medium', 'long'];
+const NOISE_KEYS = ['off', 'rain', 'brown', 'white'];
+const TIMER_KEYS = [0, 15, 30, 45, 60];
+
+const NAME_PAIRS = [['נועם', 'תמר'], ['יונתן', 'מיכל'], ['אורי', 'נעמה'], ['איתן', 'שירה'], ['דניאל', 'יעל'], ['אסף', 'רותם']];
+
+const ANGLES = [
+  'דוגמה אחת מוחשית מחיי היומיום, ומה היא מגלה',
+  'הסיפור ההיסטורי או האנושי שמאחורי הרעיון',
+  'ההסתייגות החזקה ביותר, ומה אפשר לענות עליה',
+  'ניסוי מחשבה פשוט שהמאזין יכול לדמיין בעיניים עצומות',
+  'קשר לא צפוי לתחום אחר לגמרי',
+  'מה עדיין לא יודעים, ולמה זה קשה לגלות',
+  'איך הרעיון משנה את הדרך שבה אנחנו מסתכלים על עצמנו',
+  'מה היה קורה אילו המצב היה הפוך',
+  'פרט קטן שרוב האנשים מפספסים',
+  'לאן זה עשוי להוביל בעתיד הרחוק'
+];
+
+const TOPICS = [
+  'למה הזמן זורם רק קדימה',
+  'מה היה לפני המפץ הגדול, ואם לשאלה הזאת יש בכלל משמעות',
+  'איך נראה סוף היקום לפי הפיזיקה של היום',
+  'האם אנחנו לבד ביקום, ולמה עוד לא שמענו אף אחד',
+  'מה קורה למי שנופל לתוך חור שחור',
+  'החומר האפל: איך יודעים שיש משהו שאי אפשר לראות',
+  'שזירה קוונטית, ולמה איינשטיין לא אהב אותה',
+  'למה השמיים חשוכים בלילה אם יש כל כך הרבה כוכבים',
+  'האם המתמטיקה התגלתה או הומצאה',
+  'איך נוצר אבק הכוכבים שממנו אנחנו עשויים',
+  'מה באמת קורה במוח כשאנחנו חולמים',
+  'איך תמנון חושב עם שמונה זרועות',
+  'עצים שמדברים ביניהם דרך רשת של פטריות',
+  'איך ציפורים נודדות מוצאות את הדרך הביתה',
+  'למה בעצם אנחנו צריכים לישון',
+  'החיים במעמקי האוקיינוס, במקום שהאור לא מגיע אליו',
+  'איך זיכרון נוצר, ולמה הוא משתנה בכל פעם שנזכרים',
+  'למה ריח מחזיר אותנו לילדות בשנייה אחת',
+  'האם מכונה תוכל אי פעם להרגיש משהו',
+  'מחשבים קוונטיים: מה הם יידעו לעשות ומה לא',
+  'איך האינטרנט עובר בכבלים בקרקעית הים',
+  'החללית וויאג׳ר, והתקליט ששלחנו אל הכוכבים',
+  'מה יישאר מאיתנו בעוד מיליון שנה',
+  'איך שעון מדויק שינה את מפת העולם',
+  'ספריית אלכסנדריה, ומה באמת אבד בה',
+  'מנגנון אנטיקיתרה: מחשב בן אלפיים שנה מקרקעית הים',
+  'איך בנו את הפירמידות בלי מנופים',
+  'דרך המשי, והרעיונות שנסעו בה יחד עם הבדים',
+  'איך המצאת הדפוס שינתה את הדרך שבה אנשים חושבים',
+  'הלילה לפני החשמל: איך ישנו לפני שלוש מאות שנה',
+  'למה אנחנו דוחים דברים שחשובים לנו',
+  'האם יש לנו באמת בחירה חופשית',
+  'למה מוזיקה עצובה עושה לנו טוב',
+  'מאיפה מגיע הקול הפנימי שבראש',
+  'למה הזמן טס כשמתבגרים',
+  'מה הופך אדם לאותו אדם לאורך כל החיים',
+  'למה שעמום הוא כנראה דבר טוב',
+  'איך אשליות אופטיות חושפות את הטריקים של המוח',
+  'מה דג יודע על מים, ומה אנחנו לא שמים לב אליו',
+  'אפקט הפרפר: עד כמה אפשר לחזות את העתיד'
+];
+
+/* =====================================================================
+   Small helpers
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const now = () => Date.now();
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+const el = {
+  app: $('app'), stage: $('stage'), who: $('who'), line: $('line'), dial: $('dial'), scale: $('scale'),
+  progress: $('progress'), stageTimer: $('stageTimer'), topic: $('topic'), btnMic: $('btnMic'), micText: $('micText'),
+  btnSurprise: $('btnSurprise'), btnCreate: $('btnCreate'), timerText: $('timerText'), btnSleep: $('btnSleep'),
+  btnSleep2: $('btnSleep2'), noiseVol: $('noiseVol'), noiseVolOut: $('noiseVolOut'), noiseHint: $('noiseHint'),
+  dock: $('dock'), btnStop: $('btnStop'), btnPrev: $('btnPrev'), btnPlay: $('btnPlay'), btnNext: $('btnNext'),
+  playIcon: $('playIcon'), playText: $('playText'), notice: $('notice'), noticeText: $('noticeText'),
+  noticeAct: $('noticeAct'), noticeClose: $('noticeClose'), dlgHistory: $('dlgHistory'), dlgSettings: $('dlgSettings'),
+  historyList: $('historyList'), btnHistory: $('btnHistory'), btnSettings: $('btnSettings'), apiKey: $('apiKey'),
+  btnReveal: $('btnReveal'), storeHint: $('storeHint'), model: $('model'), btnTest: $('btnTest'), testResult: $('testResult'),
+  modelPicks: $('modelPicks'), voiceA: $('voiceA'), voiceB: $('voiceB'), tryA: $('tryA'), tryB: $('tryB'),
+  voiceHint: $('voiceHint'), rate: $('rate'), rateOut: $('rateOut'), blackout: $('blackout'),
+  blackoutText: $('blackoutText'), boTime: $('boTime'), boWho: $('boWho'), boHint: $('boHint')
+};
+
+/* localStorage with an in-memory fallback (some browsers block it for local files) */
+const store = {
+  persistent: false,
+  memory: {},
+  init() {
+    try {
+      const probe = 'nightRadio.probe';
+      localStorage.setItem(probe, '1');
+      this.persistent = localStorage.getItem(probe) === '1';
+      localStorage.removeItem(probe);
+    } catch (_) { this.persistent = false; }
+  },
+  get(name) {
+    try {
+      const raw = this.persistent ? localStorage.getItem('nightRadio.' + name) : this.memory[name];
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  },
+  set(name, value) {
+    const raw = JSON.stringify(value);
+    if (!this.persistent) { this.memory[name] = raw; return true; }
+    try { localStorage.setItem('nightRadio.' + name, raw); return true; } catch (_) { return false; }
+  }
+};
+store.init();
+
+/* =====================================================================
+   State
+   ===================================================================== */
+const settings = Object.assign(
+  { apiKey: '', model: DEFAULT_MODEL, voiceA: '', voiceB: '', rate: 1 },
+  store.get('settings') || {}
+);
+settings.rate = clamp(Number(settings.rate) || 1, 0.8, 1.25);
+
+const prefs = Object.assign(
+  { style: 'calm', length: 'medium', timer: 0, noise: 'off', noiseVol: 35 },
+  store.get('prefs') || {}
+);
+if (!STYLE_KEYS.includes(prefs.style)) prefs.style = 'calm';
+if (!LENGTH_KEYS.includes(prefs.length)) prefs.length = 'medium';
+if (!TIMER_KEYS.includes(prefs.timer)) prefs.timer = 0;
+if (!NOISE_KEYS.includes(prefs.noise)) prefs.noise = 'off';
+prefs.noiseVol = clamp(Number.isFinite(prefs.noiseVol) ? prefs.noiseVol : 35, 0, 100);
+
+const saveSettings = () => store.set('settings', settings);
+const savePrefs = () => store.set('prefs', prefs);
+
+/* status: idle | loading | playing | buffering | paused | stopped */
+const S = { status: 'idle', ep: null, loadingText: '', fetchError: null };
+
+let playSessionId = 0;        // grows on every play / stop / skip; stale callbacks compare against it
+let activeUtterance = null;   // global reference, prevents garbage collection mid-sentence
+let isFetchingNext = false;   // lock for background continuation requests
+let nextAbort = null;
+let createAbort = null;
+let speakTimer = 0;
+let watchdogTimer = 0;
+let failureStreak = 0;
+let fastEndStreak = 0;
+let respeakWhenVisible = false;
+let charsPerSec = 13;         // calibrated from real playback
+
+const isRunning = () => S.status === 'playing' || S.status === 'loading' || S.status === 'buffering';
+
+/* =====================================================================
+   History
+   ===================================================================== */
+function validTurn(t) {
+  return t && typeof t === 'object' && (t.speaker === 'A' || t.speaker === 'B') && typeof t.text === 'string' && t.text.trim() !== '';
+}
+function loadHistory() {
+  const raw = store.get('history');
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const e of raw) {
+    if (!e || typeof e !== 'object' || !Array.isArray(e.turns)) continue;
+    const turns = e.turns.filter(validTurn).map(t => ({ speaker: t.speaker, name: String(t.name || ''), text: t.text }));
+    if (!turns.length) continue;
+    out.push({
+      id: String(e.id || now() + Math.random()),
+      topic: String(e.topic || 'ללא שם'),
+      style: STYLE_KEYS.includes(e.style) ? e.style : 'calm',
+      length: LENGTH_KEYS.includes(e.length) ? e.length : 'medium',
+      date: Number(e.date) || now(),
+      names: { A: String((e.names && e.names.A) || 'נועם'), B: String((e.names && e.names.B) || 'תמר') },
+      turns,
+      idx: clamp(Math.floor(Number(e.idx) || 0), 0, turns.length - 1),
+      atEnd: !!e.atEnd,
+      complete: !!e.complete,
+      extendOnce: !!e.extendOnce,
+      chunkStart: clamp(Math.floor(Number(e.chunkStart) || 0), 0, turns.length - 1),
+      chunks: Math.max(1, Math.floor(Number(e.chunks) || 1))
+    });
+    if (out.length >= HISTORY_LIMIT) break;
+  }
+  return out;
+}
+const history = loadHistory();
+
+function saveHistory() {
+  if (history.length > HISTORY_LIMIT) history.length = HISTORY_LIMIT;
+  const list = history.slice();
+  while (!store.set('history', list) && list.length > 1) list.pop();  // storage full: drop the oldest first
+}
+function touchEpisode(ep) {
+  const at = history.indexOf(ep);
+  if (at > 0) history.splice(at, 1);
+  if (at !== 0) history.unshift(ep);
+  saveHistory();
+}
+
+/* =====================================================================
+   Notices
+   ===================================================================== */
+let noticeTimer = 0;
+let noticeAction = null;
+function showNotice(text, opts = {}) {
+  clearTimeout(noticeTimer);
+  el.noticeText.textContent = text;
+  el.notice.dataset.kind = opts.kind || 'info';
+  noticeAction = opts.action || null;
+  el.noticeAct.hidden = !noticeAction;
+  el.noticeAct.textContent = opts.actionLabel || '';
+  el.notice.hidden = false;
+  if (!noticeAction && opts.kind !== 'error') noticeTimer = setTimeout(hideNotice, opts.ms || 6000);
+}
+function hideNotice() {
+  clearTimeout(noticeTimer);
+  noticeAction = null;
+  el.notice.hidden = true;
+}
+const showError = (text, actionLabel, action) => showNotice(text, { kind: 'error', actionLabel, action });
+
+/* =====================================================================
+   Gemini
+   ===================================================================== */
+class ApiError extends Error {
+  constructor(kind, message, extra = {}) {
+    super(message);
+    this.kind = kind;                       // key | permission | model | quota | busy | network | timeout | blocked | format | region | request
+    this.status = extra.status || 0;
+    this.retryAfter = extra.retryAfter || 0;  // seconds
+    this.fatal = !!extra.fatal;             // retrying will not help without the user
+  }
+}
+class AbortedError extends Error { constructor() { super('aborted'); this.aborted = true; } }
+
+const modelName = () => (settings.model || '').trim().replace(/^models\//, '') || DEFAULT_MODEL;
+const compat = new Map();   // model -> which optional request fields it accepts
+
+function thinkingConfigFor(model) {
+  if (/^gemini-2\.5-flash/.test(model)) return { thinkingBudget: 0 };
+  if (/^gemini-(3\.[56]-flash|3\.1-flash-lite|3-flash)/.test(model)) return { thinkingLevel: 'minimal' };
+  if (/^gemini-[3-9]/.test(model)) return { thinkingLevel: 'low' };
+  return null;
+}
+
+const TURN_SCHEMA = {
+  type: 'ARRAY',
+  items: {
+    type: 'OBJECT',
+    properties: {
+      speaker: { type: 'STRING', enum: ['A', 'B'] },
+      name: { type: 'STRING' },
+      text: { type: 'STRING' }
+    },
+    required: ['speaker', 'name', 'text'],
+    propertyOrdering: ['speaker', 'name', 'text']
+  }
+};
+
+/* fetch + body read under one timeout, linked to an outer AbortSignal */
+async function fetchJson(url, init, signal, timeoutMs = REQUEST_TIMEOUT_MS) {
+  if (signal && signal.aborted) throw new AbortedError();
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const onAbort = () => ctrl.abort();
+  if (signal) signal.addEventListener('abort', onAbort, { once: true });
+  const t = setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs);
+  try {
+    const res = await fetch(url, Object.assign({}, init, { signal: ctrl.signal }));
+    const raw = await res.text();
+    let data = null;
+    try { data = JSON.parse(raw); } catch (_) { data = null; }
+    return { ok: res.ok, status: res.status, data };
+  } catch (_) {
+    if (signal && signal.aborted) throw new AbortedError();
+    if (timedOut) throw new ApiError('timeout', 'השרת לא ענה בזמן. נסה שוב.');
+    throw new ApiError('network', navigator.onLine === false
+      ? 'אין חיבור לאינטרנט.'
+      : 'לא הצלחתי להתחבר ל־Google. בדוק את החיבור לאינטרנט ונסה שוב.');
+  } finally {
+    clearTimeout(t);
+    if (signal) signal.removeEventListener('abort', onAbort);
+  }
+}
+
+function errorFromResponse(status, data, model) {
+  const e = (data && data.error) || {};
+  const detail = String(e.message || '');
+  const details = Array.isArray(e.details) ? e.details : [];
+  const reason = details.map(d => d && d.reason).filter(Boolean).join(' ');
+  if (status === 400) {
+    if (/API_KEY_INVALID/.test(reason) || /api key/i.test(detail)) {
+      return new ApiError('key', 'מפתח ה־API שגוי (400). העתק אותו שוב מ־Google AI Studio.', { status, fatal: true });
+    }
+    if (/location/i.test(detail)) {
+      return new ApiError('region', 'Gemini API לא זמין במיקום הזה (400).', { status, fatal: true });
+    }
+    return new ApiError('request', 'הבקשה נדחתה (400). ' + detail.slice(0, 160), { status, fatal: true });
+  }
+  if (status === 401 || status === 403) {
+    return new ApiError('permission', 'למפתח אין הרשאה להשתמש ב־Gemini API (' + status + '). בדוק את המפתח או צור חדש.', { status, fatal: true });
+  }
+  if (status === 404) {
+    return new ApiError('model', 'שם המודל לא תקין, או שהמודל לא זמין למפתח הזה (404): ' + model, { status, fatal: true });
+  }
+  if (status === 429) {
+    let wait = 0;
+    for (const d of details) {
+      const m = d && typeof d.retryDelay === 'string' && d.retryDelay.match(/^([\d.]+)s$/);
+      if (m) wait = Math.ceil(Number(m[1]));
+    }
+    return new ApiError('quota', 'עומס או סיום מכסה (429). ' + (wait ? 'נסה שוב בעוד ' + wait + ' שניות.' : 'נסה שוב בעוד כמה דקות.'), { status, retryAfter: wait });
+  }
+  if (status >= 500) return new ApiError('busy', 'השרתים של Google עמוסים כרגע (' + status + '). נסה שוב בעוד רגע.', { status });
+  return new ApiError('request', 'שגיאה לא צפויה מהשרת (' + status + '). ' + detail.slice(0, 160), { status });
+}
+
+async function callGemini({ system, prompt, wantTurns, maxTokens, signal, timeoutMs }) {
+  const model = modelName();
+  if (!compat.has(model)) compat.set(model, { thinking: !!thinkingConfigFor(model), schema: true });
+  const can = compat.get(model);
+  for (;;) {
+    const usedThinking = can.thinking, usedSchema = can.schema;
+    const generationConfig = { maxOutputTokens: maxTokens };
+    if (usedThinking) generationConfig.thinkingConfig = thinkingConfigFor(model);
+    if (wantTurns) {
+      generationConfig.responseMimeType = 'application/json';
+      if (usedSchema) generationConfig.responseSchema = TURN_SCHEMA;
+    }
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig };
+    if (system) body.systemInstruction = { parts: [{ text: system }] };
+
+    const res = await fetchJson(API_ROOT + 'models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.apiKey.trim() },
+      body: JSON.stringify(body)
+    }, signal, timeoutMs);
+
+    if (res.ok) return res.data;
+    const err = errorFromResponse(res.status, res.data, model);
+    // Newer or older models may reject an optional field: drop it and try again.
+    if (err.kind === 'request' && err.status === 400) {
+      if (usedThinking) { can.thinking = false; continue; }
+      if (wantTurns && usedSchema) { can.schema = false; continue; }
+    }
+    throw err;
+  }
+}
+
+/* ---------- turning the reply into clean turns ---------- */
+const EMOJI_RE = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3]/gu;
+const STAGE_RE = /\((?:[^()]{0,24}\s)?(?:צוחק|צוחקת|צוחקים|צחוק|שתיקה|שותק|שותקת|נאנח|נאנחת|אנחה|מחייך|מחייכת|פאוזה|הפסקה|לוחש|לוחשת|מהמהם|מהמהמת|מוזיקה|נושם|נושמת)(?:\s[^()]{0,24})?\)/g;
+
+function cleanText(raw, names) {
+  let t = String(raw)
+    .replace(/https?:\/\/\S+|www\.\S+/gi, ' ')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(STAGE_RE, ' ')
+    .replace(EMOJI_RE, '')
+    .replace(/[*#_`~]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,!?;:])/g, '$1')
+    .trim();
+  for (const n of [names.A, names.B]) {
+    if (n && t.startsWith(n + ':')) t = t.slice(n.length + 1).trim();
+  }
+  return t;
+}
+
+/* Long turns are cut at a sentence, comma or space so Chrome never truncates them */
+function splitLong(text, max = 200) {
+  const parts = [];
+  let rest = text;
+  while (rest.length > max) {
+    const head = rest.slice(0, max);
+    let cut = Math.max(head.lastIndexOf('. '), head.lastIndexOf('? '), head.lastIndexOf('! '));
+    if (cut < 60) cut = Math.max(head.lastIndexOf(', '), head.lastIndexOf('; '), head.lastIndexOf(': '));
+    if (cut < 60) cut = head.lastIndexOf(' ');
+    if (cut < 30) cut = max - 1;
+    parts.push(rest.slice(0, cut + 1).trim());
+    rest = rest.slice(cut + 1).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
+function parseLoose(raw) {
+  const text = String(raw).replace(/^\uFEFF/, '').replace(/```(?:json)?/gi, '').trim();
+  const tries = [text];
+  const open = text.indexOf('['), close = text.lastIndexOf(']'), lastObj = text.lastIndexOf('}');
+  if (open >= 0 && close > open) tries.push(text.slice(open, close + 1));
+  if (open >= 0 && lastObj > open) tries.push(text.slice(open, lastObj + 1) + ']');   // reply was cut off mid-array
+  for (const t of tries) {
+    try {
+      const v = JSON.parse(t);
+      if (Array.isArray(v)) return v;
+      if (v && typeof v === 'object') {
+        const inner = Object.values(v).find(Array.isArray);
+        if (inner) return inner;
+      }
+    } catch (_) { /* try the next form */ }
+  }
+  return null;
+}
+
+function turnsFromReply(data, names) {
+  const block = data && data.promptFeedback && data.promptFeedback.blockReason;
+  const cand = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
+  const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
+  const text = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+  if (block || (!text && cand && /SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(cand.finishReason || ''))) {
+    throw new ApiError('blocked', 'Gemini סירב לדבר על הנושא הזה. נסה לנסח אותו אחרת.', { fatal: true });
+  }
+  const list = parseLoose(text);
+  if (!Array.isArray(list)) throw new ApiError('format', 'התשובה מ־Gemini הגיעה בפורמט לא תקין. נסה שוב.');
+  const out = [];
+  for (const item of list) {
+    if (!item || typeof item !== 'object' || typeof item.text !== 'string') continue;
+    const speaker = String(item.speaker || '').trim().toUpperCase();
+    if (speaker !== 'A' && speaker !== 'B') continue;
+    const clean = cleanText(item.text, names);
+    if (!/[\p{L}\p{N}]/u.test(clean)) continue;
+    for (const piece of splitLong(clean)) out.push({ speaker, name: names[speaker], text: piece });
+  }
+  if (out.length < 3) throw new ApiError('format', 'התשובה מ־Gemini הגיעה בפורמט לא תקין. נסה שוב.');
+  return out;
+}
+
+/* ---------- prompts ---------- */
+function systemPrompt(style, names) {
+  const s = STYLES[style];
+  return [
+    'אתה תסריטאי של "פודקאסט הלילה": פודקאסט אישי בעברית שמושמע במנוע הקראה ממוחשב לאדם אחד ששוכב במיטה בחושך.',
+    '',
+    'הדוברים:',
+    'A הוא ' + names.A + ', גבר, ' + s.roleA + '. הוא מדבר על עצמו בלשון זכר, ופונים אליו בלשון זכר.',
+    'B היא ' + names.B + ', אישה, ' + s.roleB + '. היא מדברת על עצמה בלשון נקבה, ופונים אליה בלשון נקבה.',
+    '',
+    'אופי השיחה: ' + s.brief,
+    '',
+    'כללים מחייבים:',
+    '1. החזר אך ורק מערך JSON של 12 עד 14 תורות. בכל איבר: speaker ("A" או "B"), name (שם הדובר בעברית) ו-text.',
+    '2. כל תור קצר: משפט אחד או שניים, ולכל היותר 180 תווים. הדוברים מתחלפים כמעט תמיד.',
+    '3. אסור להשתמש באימוג\'ים, בסימני Markdown כמו כוכבית, סולמית או קו תחתון, בקישורים, או בהערות בימוי בסוגריים כמו [צוחק] או [שתיקה].',
+    '4. הטקסט נשמע ולא נקרא. כתוב עברית מדוברת, טבעית ותקנית, בכתיב מלא ובלי ניקוד.',
+    '5. כתוב מונחים לועזיים, שמות זרים וראשי תיבות בתעתיק עברי שקל להקריא, למשל "די אן איי", "נאסא", "איי איי". אל תשתמש באותיות לועזיות.',
+    '6. כתוב מספרים קצרים במילים ובמין הנכון. אל תשתמש בנוסחאות או בסימנים מתמטיים.',
+    '7. דייק בעובדות. אל תמציא מחקרים, ציטוטים או נתונים. כשמשהו לא ידוע או שנוי במחלוקת, הדוברים אומרים זאת בפשטות.',
+    '8. בלי קלישאות פתיחה כמו "שלום וברוכים הבאים", בלי להזכיר שזה פודקאסט, ובלי מחמאות ריקות כמו "שאלה מצוינת".'
+  ].join('\n');
+}
+
+function firstPrompt(topic, isFinal) {
+  return [
+    'נושא הפרק: ' + JSON.stringify(topic),
+    '',
+    'כתוב את המקטע הראשון. פתח ישר בתוך העניין, עם תמונה, שאלה או עובדה שמושכת להקשיב.',
+    isFinal
+      ? 'זה גם המקטע היחיד: בנה מהלך שלם, וסגור אותו בשני התורות האחרונים במחשבה שקטה שנשארת עם המאזין.'
+      : 'השיחה תימשך אחרי המקטע הזה, לכן אל תסכם ואל תיפרד. סיים בנקודה פתוחה שאפשר להמשיך ממנה.'
+  ].join('\n');
+}
+
+function nextPrompt(ep, isFinal) {
+  const last = ep.turns.slice(-4);
+  const earlier = ep.turns.slice(0, -4).slice(-48);
+  const lastSpeaker = last[last.length - 1].speaker;
+  const other = lastSpeaker === 'A' ? 'B' : 'A';
+  const lines = [
+    'נושא הפרק: ' + JSON.stringify(ep.topic),
+    '',
+    'זה מקטע המשך מספר ' + (ep.chunks + 1) + ' של אותה שיחה.',
+    'ארבעת התורות האחרונים שהושמעו:',
+    ...last.map(t => t.speaker + ' (' + ep.names[t.speaker] + '): ' + t.text)
+  ];
+  if (earlier.length) {
+    lines.push('', 'תחילתם של דברים שכבר נאמרו לפני כן. אל תחזור על הנקודות, הדוגמאות והדימויים האלה:');
+    for (const t of earlier) lines.push('- ' + t.text.slice(0, 70));
+  }
+  lines.push(
+    '',
+    'המשך את השיחה לעומק בדיוק מהנקודה שבה היא נעצרה, בלי לחזור על נקודות שכבר נאמרו, בלי ברכות ובלי פתיחה מחדש.',
+    'התור הראשון שייך לדובר ' + other + ' ומגיב ישירות למשפט האחרון.',
+    'כיוון להעמקה במקטע הזה: ' + ANGLES[(ep.chunks - 1) % ANGLES.length] + '.'
+  );
+  if (ep.style === 'calm' && ep.chunks >= 2) lines.push('השעה מאוחרת והמאזין כמעט נרדם. כתוב עוד יותר לאט, רך ופשוט.');
+  lines.push(isFinal
+    ? 'זה המקטע האחרון. הובל את השיחה לסיום טבעי, וסגור בשני התורות האחרונים במחשבה שקטה שנשארת עם המאזין.'
+    : 'אל תסכם ואל תיפרד. סיים בנקודה פתוחה שאפשר להמשיך ממנה.');
+  return lines.join('\n');
+}
+
+const sleepFor = (ms, signal) => new Promise((resolve, reject) => {
+  if (signal.aborted) { reject(new AbortedError()); return; }
+  const onAbort = () => { clearTimeout(t); reject(new AbortedError()); };
+  const t = setTimeout(() => { signal.removeEventListener('abort', onAbort); resolve(); }, ms);
+  signal.addEventListener('abort', onAbort, { once: true });
+});
+
+async function requestTurns({ system, prompt, names, signal, waits, maxWait, onRetry }) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const data = await callGemini({ system, prompt, wantTurns: true, maxTokens: 8192, signal });
+      if (signal.aborted) throw new AbortedError();
+      return turnsFromReply(data, names);
+    } catch (err) {
+      if (err.aborted || signal.aborted) throw new AbortedError();
+      const wait = Math.max(waits[attempt] || 0, (err.retryAfter || 0) * 1000);
+      if (err.fatal || attempt >= waits.length || wait > maxWait) throw err;
+      if (onRetry) onRetry(err);
+      await sleepFor(wait, signal);
+    }
+  }
+}
+
+/* =====================================================================
+   Voices
+   ===================================================================== */
+const synth = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
+let voices = [];
+let voiceSignature = null;
+
+const isHebrew = v => /^(he|iw|heb)$/.test(String(v.lang || '').toLowerCase().split(/[-_]/)[0]);
+const voiceKey = v => v.voiceURI + '|' + v.lang;
+const findVoice = key => (key ? voices.find(v => voiceKey(v) === key) : null) || null;
+
+function loadVoices() {
+  if (!synth) return;
+  let list = [];
+  try { list = synth.getVoices() || []; } catch (_) { list = []; }
+  if (!list.length && voices.length) return;
+  voices = Array.from(list);
+  const sig = voices.map(voiceKey).join('\n');
+  if (sig !== voiceSignature) { voiceSignature = sig; fillVoiceSelects(); }
+}
+
+function castVoices() {
+  const heb = voices.filter(isHebrew);
+  const female = v => /female|hila|carmit|כרמית|אישה|נקבה/i.test(v.name);
+  let a = findVoice(settings.voiceA);
+  let b = findVoice(settings.voiceB);
+  if (!b) b = heb.find(v => v !== a && female(v)) || heb.find(v => v !== a && v !== heb[0]) || heb.find(v => v !== a) || heb[0] || null;
+  if (!a) a = heb.find(v => v !== b && !female(v)) || heb.find(v => v !== b) || heb[0] || null;
+  const same = !a || !b || voiceKey(a) === voiceKey(b);
+  return { A: a, B: b, same };
+}
+
+function dressUtterance(u, speaker, styleRate, plain) {
+  const cast = castVoices();
+  const v = plain ? null : cast[speaker];
+  if (v) { u.voice = v; u.lang = String(v.lang).replace('_', '-'); } else { u.lang = 'he-IL'; }
+  // One voice for two people: separate them by pitch and pace, still natural.
+  const split = cast.same || plain;
+  u.pitch = split ? (speaker === 'A' ? 0.82 : 1.16) : 1;
+  u.rate = clamp(settings.rate * styleRate * (split ? (speaker === 'A' ? 0.97 : 1.03) : 1), 0.6, 1.6);
+}
+
+function fillVoiceSelects() {
+  const heb = voices.filter(isHebrew);
+  const rest = voices.filter(v => !isHebrew(v)).sort((x, y) => String(x.lang).localeCompare(String(y.lang)));
+  for (const [select, key] of [[el.voiceA, 'voiceA'], [el.voiceB, 'voiceB']]) {
+    select.textContent = '';
+    select.append(new Option('אוטומטי (מומלץ)', ''));
+    const addGroup = (label, list, mark) => {
+      if (!list.length) return;
+      const g = document.createElement('optgroup');
+      g.label = label;
+      for (const v of list) g.append(new Option((mark ? '✓ עברית: ' : '') + v.name + (mark ? '' : ' (' + v.lang + ')'), voiceKey(v)));
+      select.append(g);
+    };
+    addGroup('קולות בעברית', heb, true);
+    addGroup('שפות אחרות, לא יקראו עברית היטב', rest, false);
+    if (settings[key] && !findVoice(settings[key])) {
+      const missing = new Option('הקול שנבחר לא זמין כרגע', settings[key]);
+      select.append(missing);
+    }
+    select.value = settings[key] || '';
+  }
+  el.voiceHint.textContent = !synth
+    ? 'הדפדפן הזה לא תומך בהקראה. פתח את הדף ב־Chrome.'
+    : heb.length >= 2 ? 'נמצאו ' + heb.length + ' קולות בעברית.'
+    : heb.length === 1 ? 'נמצא קול אחד בעברית. שני הדוברים יישמעו שונה בעזרת גובה צליל וקצב.'
+    : voices.length ? 'לא נמצא קול בעברית. בהגדרות הטלפון חפש "המרת טקסט לדיבור", בחר במנוע של Google והתקן עברית.'
+    : 'רשימת הקולות עוד לא נטענה. אפשר להשאיר על אוטומטי.';
+}
+
+/* =====================================================================
+   Speech engine
+   ===================================================================== */
+const speakable = t => t.replace(/\s*<\s*/g, ' קטן מ־').replace(/\s*>\s*/g, ' גדול מ־').replace(/\s*&\s*/g, ' ו');
+const turnSeconds = (text, style) => text.length / (charsPerSec * settings.rate * STYLES[style].rate) + STYLES[style].gap / 1000;
+const estimateSeconds = (ep, from = 0) => {
+  let s = 0;
+  for (let i = from; i < ep.turns.length; i++) s += turnSeconds(ep.turns[i].text, ep.style);
+  return s;
+};
+
+/* Invalidate every pending callback and silence the engine. Returns the new session id. */
+function haltSpeech() {
+  playSessionId++;
+  clearTimeout(speakTimer); speakTimer = 0;
+  clearTimeout(watchdogTimer); watchdogTimer = 0;
+  respeakWhenVisible = false;
+  activeUtterance = null;
+  if (synth) { try { synth.cancel(); } catch (_) { /* nothing to cancel */ } }
+  return playSessionId;
+}
+
+/* Must run inside a real tap: unlocks audio, speech and background playback */
+function unlockFromTap() {
+  ensureAudio();
+  primeKeepAlive();
+  if (synth && !unlockFromTap.done) {
+    try {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; u.lang = 'he-IL';
+      synth.speak(u);
+      unlockFromTap.done = true;
+    } catch (_) { /* the first real line will report the problem */ }
+    loadVoices();
+  }
+}
+unlockFromTap.done = false;
+
+function startAtCurrent() {
+  const ep = S.ep;
+  const id = haltSpeech();
+  ep.atEnd = false;
+  failureStreak = 0;
+  fastEndStreak = 0;
+  setStatus('playing');
+  beginTurn(id, CANCEL_GUARD_MS + 10);
+}
+
+function beginTurn(sessionId, delay) {
+  if (sessionId !== playSessionId) return;
+  renderTurn();
+  updateMediaMetadata();
+  saveHistory();
+  maybeFetchNext();
+  speakTurn(sessionId, delay, 0);
+}
+
+function speakTurn(sessionId, delay, attempt) {
+  clearTimeout(speakTimer);
+  clearTimeout(watchdogTimer);
+  speakTimer = setTimeout(() => {
+    speakTimer = 0;
+    if (sessionId !== playSessionId || S.status !== 'playing' || !S.ep) return;
+    if (timerRemaining() <= 0) { expireTimer(); return; }
+    const ep = S.ep;
+    const turn = ep.turns[ep.idx];
+    const u = new SpeechSynthesisUtterance(speakable(turn.text));
+    dressUtterance(u, turn.speaker, STYLES[ep.style].rate, attempt >= 2);
+    u.volume = voiceVolume();
+
+    const expected = turnSeconds(turn.text, ep.style) * 1000;
+    let settled = false;
+    let startedAt = 0, spokenAt = 0;
+    const live = () => !settled && sessionId === playSessionId && activeUtterance === u;
+    const settle = fn => {
+      if (!live()) return;
+      settled = true;
+      clearTimeout(watchdogTimer); watchdogTimer = 0;
+      activeUtterance = null;
+      fn();
+    };
+
+    u.onstart = () => {
+      if (!live()) return;
+      startedAt = now();
+      failureStreak = 0;
+      clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(() => settle(() => turnFailed(sessionId, 'stuck', attempt)), expected * 2.5 + 12000);
+    };
+    u.onend = () => settle(() => {
+      const took = now() - (startedAt || spokenAt);
+      if (took > 900) {
+        const measured = turn.text.length / (took / 1000) / u.rate;
+        if (measured > 5 && measured < 30) charsPerSec = charsPerSec * 0.8 + measured * 0.2;
+      }
+      // An engine without Hebrew data "finishes" instantly and silently. Do not race through the episode.
+      if (took < 250 && turn.text.length > 25) {
+        if (++fastEndStreak >= 3) { speechBroken('מנוע ההקראה בטלפון לא משמיע עברית. בדוק בהגדרות את הקולות.'); return; }
+      } else fastEndStreak = 0;
+      turnFinished(sessionId);
+    });
+    u.onerror = ev => {
+      const code = (ev && ev.error) || 'unknown';
+      settle(() => turnFailed(sessionId, code, attempt));
+    };
+
+    activeUtterance = u;
+    spokenAt = now();
+    try {
+      if (synth.paused) synth.resume();
+      synth.speak(u);
+    } catch (_) {
+      settle(() => turnFailed(sessionId, 'exception', attempt));
+      return;
+    }
+    // If the engine never starts: retry when idle, wait longer when it claims to be speaking.
+    watchdogTimer = setTimeout(() => {
+      if (!live()) return;
+      if (synth.speaking) {
+        watchdogTimer = setTimeout(() => settle(() => turnFailed(sessionId, 'stuck', attempt)), expected * 2.5 + 8000);
+      } else settle(() => turnFailed(sessionId, 'no-start', attempt));
+    }, 5000);
+  }, delay);
+}
+
+function turnFinished(sessionId) {
+  if (sessionId !== playSessionId || S.status !== 'playing') return;
+  const ep = S.ep;
+  if (ep.idx + 1 < ep.turns.length) {
+    ep.idx++;
+    const gap = clamp(STYLES[ep.style].gap + (Math.random() * 40 - 20), 250, 400);
+    beginTurn(sessionId, gap);
+  } else queueEnded();
+}
+
+function turnFailed(sessionId, code, attempt) {
+  if (sessionId !== playSessionId || S.status !== 'playing') return;
+  if (code === 'not-allowed') {
+    pausePlayback();
+    showNotice('הדפדפן ביקש לחיצה נוספת כדי להתחיל לדבר.', { actionLabel: 'המשך', action: () => { unlockFromTap(); resumePlayback(); } });
+    return;
+  }
+  // The browser silenced us because the page is hidden: pick the line up again on return.
+  if (document.hidden && (code === 'interrupted' || code === 'canceled')) { respeakWhenVisible = true; return; }
+  failureStreak++;
+  if (failureStreak >= 6) { speechBroken('ההקראה נתקעה. סגור ופתח מחדש את Chrome, ואז לחץ המשך.'); return; }
+  try { synth.cancel(); } catch (_) { /* ignore */ }
+  if (attempt < 3) speakTurn(sessionId, 400 + attempt * 400, attempt + 1);
+  else turnFinished(sessionId);   // give up on this one line only
+}
+
+function speechBroken(message) {
+  pausePlayback();
+  showError(message, 'הגדרות', () => openSettings());
+}
+
+/* =====================================================================
+   Playback control
+   ===================================================================== */
+function setStatus(status) {
+  S.status = status;
+  if (isRunning()) acquireWake(); else releaseWake();
+  keepAlive(isRunning());
+  syncTimer();
+  updateMediaState();
+  renderControls();
+}
+
+function abortRequests() {
+  if (createAbort) { createAbort.abort(); createAbort = null; }
+  if (nextAbort) { nextAbort.abort(); nextAbort = null; }
+  isFetchingNext = false;
+}
+
+async function createAndPlay() {
+  if (S.status === 'loading') return;
+  const topic = el.topic.value.trim().replace(/\s+/g, ' ');
+  stopListening();
+  if (!synth) { showError('הדפדפן הזה לא תומך בהקראה. פתח את הדף ב־Chrome.'); return; }
+  if (!topic) {
+    showNotice('כתוב נושא, או לחץ על "הפתיעו אותי".');
+    el.topic.focus();
+    return;
+  }
+  if (!settings.apiKey.trim()) { openSettings('כדי ליצור פרק צריך מפתח Gemini API. הדבק אותו כאן.'); return; }
+
+  unlockFromTap();
+  startWantedNoise();
+  hideNotice();
+  abortRequests();
+  haltSpeech();
+  const style = prefs.style, length = prefs.length;
+  const pair = pick(NAME_PAIRS);
+  const names = { A: pair[0], B: pair[1] };
+  const ctrl = createAbort = new AbortController();
+  S.fetchError = null;
+  S.loadingText = topic;
+  setStatus('loading');
+  renderTurn();
+  window.scrollTo({ top: 0 });
+
+  let turns;
+  try {
+    turns = await requestTurns({
+      system: systemPrompt(style, names), prompt: firstPrompt(topic, length === 'short'), names,
+      signal: ctrl.signal, waits: [1200, 3500], maxWait: 15000,
+      onRetry: () => { if (createAbort === ctrl) el.progress.textContent = 'השרת עמוס, מנסה שוב…'; }
+    });
+  } catch (err) {
+    if (err.aborted || createAbort !== ctrl) return;
+    createAbort = null;
+    setStatus(S.ep ? 'stopped' : 'idle');
+    renderTurn();
+    showApiError(err, createAndPlay);
+    return;
+  }
+  if (ctrl.signal.aborted || createAbort !== ctrl) return;
+  createAbort = null;
+
+  const ep = {
+    id: now().toString(36) + Math.random().toString(36).slice(2, 7),
+    topic, style, length, date: now(), names, turns,
+    idx: 0, atEnd: false, complete: length === 'short', extendOnce: false, chunkStart: 0, chunks: 1
+  };
+  S.ep = ep;
+  touchEpisode(ep);
+  startAtCurrent();
+}
+
+function showApiError(err, retry) {
+  if (err.kind === 'model') showError(err.message, 'בחר מודל', () => { openSettings(); testConnection(); });
+  else if (err.kind === 'key' || err.kind === 'permission') showError(err.message, 'הגדרות', () => openSettings());
+  else if (err.kind === 'blocked' || err.kind === 'region') showError(err.message);
+  else showError(err.message || 'משהו השתבש. נסה שוב.', 'נסה שוב', retry);
+}
+
+function pausePlayback() {
+  if (S.status !== 'playing' && S.status !== 'buffering') return;
+  haltSpeech();
+  setStatus('paused');
+  renderTurn();
+  saveHistory();
+}
+
+function resumePlayback() {
+  const ep = S.ep;
+  if (!ep || (S.status !== 'paused' && S.status !== 'stopped')) return;
+  hideNotice();
+  S.fetchError = null;
+  if (ep.atEnd) {
+    if (ep.idx + 1 < ep.turns.length) ep.idx++;
+    else if (ep.complete) ep.idx = 0;
+    else { goBuffering(); return; }
+  }
+  startAtCurrent();
+}
+
+function togglePlay() {
+  if (S.status === 'playing' || S.status === 'buffering') { pausePlayback(); return; }
+  if (S.status === 'paused' || S.status === 'stopped') { unlockFromTap(); startWantedNoise(); resumePlayback(); }
+}
+
+function stepTurn(dir) {
+  const ep = S.ep;
+  if (!ep || S.status === 'loading' || S.status === 'idle') return;
+  const active = S.status === 'playing' || S.status === 'buffering';
+  if (dir > 0 && ep.idx + 1 >= ep.turns.length) {
+    if (S.status === 'playing') { haltSpeech(); queueEnded(); }
+    else if (S.status === 'buffering') showNotice('ההמשך כבר בדרך.', { ms: 2500 });
+    else showNotice('זו השורה האחרונה שמוכנה.', { ms: 2500 });
+    return;
+  }
+  if (dir > 0) ep.idx++;
+  else if (S.status === 'buffering' || ep.atEnd) { /* the last line just ended: go back to it */ }
+  else if (ep.idx > 0) ep.idx--;
+  ep.atEnd = false;
+  if (active) startAtCurrent();
+  else { renderTurn(); renderControls(); updateMediaMetadata(); saveHistory(); }
+}
+
+function stopPlayback() {
+  abortRequests();
+  haltSpeech();
+  if (S.ep) saveHistory();
+  S.loadingText = '';
+  setStatus(S.ep ? 'stopped' : 'idle');
+  if (!noise.on) rewindTimer();
+  renderTurn();
+}
+
+function queueEnded() {
+  const ep = S.ep;
+  ep.atEnd = true;
+  if (ep.complete || timerRemaining() < NEAR_END_MS) {
+    haltSpeech();
+    saveHistory();
+    setStatus('stopped');
+    renderTurn();
+    if (!noise.on) rewindTimer();
+    if (ep.complete) showNotice('הפרק הסתיים.', { actionLabel: 'המשך את השיחה', action: () => { unlockFromTap(); extendEpisode(ep); } });
+    return;
+  }
+  goBuffering();
+}
+
+function goBuffering() {
+  const ep = S.ep;
+  haltSpeech();
+  ep.atEnd = true;
+  setStatus('buffering');
+  renderTurn();
+  saveHistory();
+  if (S.fetchError && S.fetchError.fatal) { bufferingFailed(S.fetchError); return; }
+  if (!isFetchingNext) fetchNextChunk(ep);
+}
+
+function bufferingFailed(err) {
+  setStatus('paused');
+  renderTurn();
+  showApiError(err, () => { unlockFromTap(); resumePlayback(); });
+}
+
+function extendEpisode(ep) {
+  if (S.ep !== ep) { abortRequests(); S.ep = ep; }
+  hideNotice();
+  S.fetchError = null;
+  if (ep.complete) { ep.complete = false; ep.extendOnce = true; }
+  ep.idx = ep.turns.length - 1;
+  touchEpisode(ep);
+  goBuffering();
+}
+
+function playEpisode(ep, fromStart) {
+  if (!synth) { showError('הדפדפן הזה לא תומך בהקראה. פתח את הדף ב־Chrome.'); return; }
+  unlockFromTap();
+  startWantedNoise();
+  abortRequests();
+  haltSpeech();
+  hideNotice();
+  S.fetchError = null;
+  S.loadingText = '';
+  S.ep = ep;
+  touchEpisode(ep);
+  window.scrollTo({ top: 0 });
+  if (fromStart) { ep.idx = 0; ep.atEnd = false; startAtCurrent(); return; }
+  if (ep.atEnd && ep.idx + 1 >= ep.turns.length) {
+    if (ep.complete) extendEpisode(ep); else goBuffering();
+    return;
+  }
+  if (ep.atEnd) ep.idx++;
+  startAtCurrent();
+}
+
+/* ---------- background continuation ---------- */
+function maybeFetchNext() {
+  const ep = S.ep;
+  if (!ep || ep.complete || isFetchingNext || S.status !== 'playing') return;
+  const size = ep.turns.length - ep.chunkStart;
+  if ((ep.idx - ep.chunkStart + 1) / size < 0.6) return;
+  const left = timerRemaining();
+  if (left < NEAR_END_MS || left < estimateSeconds(ep, ep.idx) * 1000) return;   // what is already queued covers the timer
+  if (S.fetchError && (S.fetchError.fatal || now() - S.fetchError.at < 20000)) return;
+  fetchNextChunk(ep);
+}
+
+async function fetchNextChunk(ep) {
+  if (isFetchingNext) return;
+  isFetchingNext = true;
+  const ctrl = nextAbort = new AbortController();
+  const mine = () => nextAbort === ctrl && !ctrl.signal.aborted;
+  renderProgress();
+  const total = estimateSeconds(ep);
+  const isFinal = ep.extendOnce || (ep.length !== 'long' && total + total / ep.chunks * 1.5 >= MEDIUM_TARGET_SEC);
+  try {
+    if (!settings.apiKey.trim()) throw new ApiError('key', 'כדי להמשיך את השיחה צריך מפתח Gemini API.', { fatal: true });
+    const turns = await requestTurns({
+      system: systemPrompt(ep.style, ep.names), prompt: nextPrompt(ep, isFinal), names: ep.names,
+      signal: ctrl.signal, waits: [2000, 5000, 12000, 25000], maxWait: 60000
+    });
+    if (!mine()) return;
+    nextAbort = null;
+    isFetchingNext = false;
+    S.fetchError = null;
+    ep.chunkStart = ep.turns.length;
+    ep.turns.push(...turns);
+    ep.chunks++;
+    if (isFinal) { ep.complete = true; ep.extendOnce = false; }
+    saveHistory();
+    if (S.ep !== ep) return;
+    if (S.status === 'buffering') { ep.idx++; startAtCurrent(); } else renderTurn();
+  } catch (err) {
+    if (err.aborted || !mine()) return;
+    nextAbort = null;
+    isFetchingNext = false;
+    err.at = now();
+    if (S.ep !== ep) return;
+    S.fetchError = err;
+    if (S.status === 'buffering') bufferingFailed(err); else renderProgress();
+  }
+}
+
+/* =====================================================================
+   Sleep timer
+   ===================================================================== */
+const timer = { minutes: prefs.timer, left: prefs.timer * 60000, deadline: 0 };
+
+function timerRemaining() {
+  if (!timer.minutes) return Infinity;
+  return timer.deadline ? Math.max(0, timer.deadline - now()) : timer.left;
+}
+/* The countdown runs only while something is audible (or about to be) */
+function syncTimer() {
+  if (!timer.minutes) { timer.deadline = 0; renderTimer(); return; }
+  const shouldRun = isRunning() || noise.on;
+  if (shouldRun && !timer.deadline) timer.deadline = now() + timer.left;
+  else if (!shouldRun && timer.deadline) { timer.left = Math.max(0, timer.deadline - now()); timer.deadline = 0; }
+  renderTimer();
+}
+function setTimer(minutes) {
+  timer.minutes = minutes;
+  timer.left = minutes * 60000;
+  timer.deadline = 0;
+  cancelNoiseFade();
+  syncTimer();
+}
+function rewindTimer() {
+  timer.left = timer.minutes * 60000;
+  timer.deadline = 0;
+  syncTimer();
+}
+function voiceVolume() {
+  const left = timerRemaining();
+  return left >= FADE_MS ? 1 : clamp(left / FADE_MS, 0.05, 1);
+}
+function expireTimer() {
+  stopNoise(0.12);
+  abortRequests();
+  haltSpeech();
+  if (S.ep) saveHistory();
+  S.loadingText = '';
+  setStatus(S.ep ? 'stopped' : 'idle');
+  rewindTimer();
+  renderTurn();
+  hideNotice();
+}
+function tick() {
+  if (timer.deadline) {
+    const left = timerRemaining();
+    if (left <= 0) expireTimer();
+    else if (left <= FADE_MS && noise.on && !noise.fading) fadeNoiseOut(left / 1000);
+  }
+  renderTimer();
+  renderBlackout();
+}
+
+/* =====================================================================
+   Background noise (Web Audio, looped buffers)
+   ===================================================================== */
+const noise = { want: prefs.noise, on: false, fading: false, ctx: null, volume: null, fade: null, layer: null, sleepTimer: 0, duck: 1 };
+const noiseBuffers = {};
+
+function ensureAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  if (!noise.ctx) {
+    try { noise.ctx = new AC({ latencyHint: 'playback' }); } catch (_) { return false; }
+    noise.volume = noise.ctx.createGain();
+    noise.fade = noise.ctx.createGain();
+    noise.volume.gain.value = noiseLevel();
+    noise.volume.connect(noise.fade).connect(noise.ctx.destination);
+  }
+  if (noise.ctx.state !== 'running') noise.ctx.resume().catch(() => {});
+  return true;
+}
+const noiseLevel = () => Math.pow(prefs.noiseVol / 100, 1.7) * noise.duck;
+
+/* A seamless loop: the tail is cross-faded into the head, then the level is normalised */
+function loopBuffer(ctx, seconds, rms, generator) {
+  const n = Math.floor(seconds * ctx.sampleRate);
+  const f = Math.floor(0.3 * ctx.sampleRate);
+  const raw = new Float32Array(n + f);
+  generator(raw, ctx.sampleRate);
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const out = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    if (i < f) {
+      const p = i / f * Math.PI / 2;
+      out[i] = raw[i] * Math.sin(p) + raw[n + i] * Math.cos(p);
+    } else out[i] = raw[i];
+  }
+  let mean = 0, sum = 0;
+  for (let i = 0; i < n; i++) mean += out[i];
+  mean /= n;
+  for (let i = 0; i < n; i++) { out[i] -= mean; sum += out[i] * out[i]; }
+  const k = rms / (Math.sqrt(sum / n) || 1);
+  for (let i = 0; i < n; i++) out[i] = clamp(out[i] * k, -1, 1);
+  return buf;
+}
+const white = d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; };
+const brown = d => { let last = 0; for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last; } };
+const drops = (d, sr) => {
+  const count = Math.floor(d.length / sr * 85);
+  for (let k = 0; k < count; k++) {
+    const at = Math.floor(Math.random() * d.length);
+    const amp = Math.pow(Math.random(), 3) * 0.9 + 0.05;
+    const freq = 1400 + Math.random() * 3600;
+    const len = Math.floor(sr * (0.004 + Math.random() * 0.012));
+    for (let i = 0; i < len && at + i < d.length; i++) {
+      d[at + i] += amp * Math.exp(-5 * i / len) * Math.sin(2 * Math.PI * freq * i / sr);
+    }
+  }
+};
+function noiseBuffer(name) {
+  if (!noiseBuffers[name]) {
+    const c = noise.ctx;
+    noiseBuffers[name] =
+      name === 'brown' ? loopBuffer(c, 4, 0.2, brown) :
+      name === 'drops' ? loopBuffer(c, 3.7, 0.05, drops) :
+      name === 'white2' ? loopBuffer(c, 3.3, 0.16, white) :
+      loopBuffer(c, 4, 0.16, white);
+  }
+  return noiseBuffers[name];
+}
+
+function buildLayer(type) {
+  const c = noise.ctx;
+  const out = c.createGain();
+  out.gain.value = 0;
+  const sources = [];
+  const chain = (buffer, gain, ...filters) => {
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer(buffer);
+    src.loop = true;
+    let node = src;
+    for (const [kind, freq, q, db] of filters) {
+      const fl = c.createBiquadFilter();
+      fl.type = kind; fl.frequency.value = freq;
+      if (q) fl.Q.value = q;
+      if (db) fl.gain.value = db;
+      node = node.connect(fl);
+    }
+    const g = c.createGain();
+    g.gain.value = gain;
+    node.connect(g).connect(out);
+    src.start(0, Math.random() * src.buffer.duration);
+    sources.push(src);
+    return g;
+  };
+  if (type === 'brown') {
+    chain('brown', 0.95, ['lowpass', 420, 0.5]);
+  } else if (type === 'white') {
+    chain('white', 1.25, ['lowpass', 5200, 0.5], ['highshelf', 2600, 0, -7]);
+  } else {
+    const wash = chain('white', 0.8, ['bandpass', 1500, 0.35], ['lowpass', 5200, 0.5]);
+    chain('white2', 0.55, ['lowpass', 480, 0.5]);
+    chain('drops', 0.5, ['highpass', 900, 0.5], ['lowpass', 6500, 0.5]);
+    const lfo = c.createOscillator();          // the rain slowly swells and eases
+    const depth = c.createGain();
+    lfo.frequency.value = 0.07;
+    depth.gain.value = 0.16;
+    lfo.connect(depth).connect(wash.gain);
+    lfo.start();
+    sources.push(lfo);
+  }
+  out.connect(noise.volume);
+  return { type, out, sources };
+}
+function retireLayer(layer, timeConstant) {
+  const t = noise.ctx.currentTime;
+  layer.out.gain.cancelScheduledValues(t);
+  layer.out.gain.setValueAtTime(layer.out.gain.value, t);
+  layer.out.gain.setTargetAtTime(0, t, timeConstant);
+  const end = t + timeConstant * 7;
+  for (const s of layer.sources) { try { s.stop(end); } catch (_) { /* already stopped */ } }
+  layer.sources[0].onended = () => layer.out.disconnect();
+}
+
+function startNoise(type) {
+  if (!ensureAudio()) { showNotice('הדפדפן הזה לא תומך ברעש רקע.'); return; }
+  clearTimeout(noise.sleepTimer);
+  if (noise.layer && noise.layer.type === type) return;
+  if (noise.layer) retireLayer(noise.layer, 0.35);
+  noise.layer = buildLayer(type);
+  const t = noise.ctx.currentTime;
+  noise.layer.out.gain.setValueAtTime(0, t);
+  noise.layer.out.gain.setTargetAtTime(1, t, 0.45);
+  if (!noise.on) { noise.on = true; if (!noise.fading) resetFadeGain(); }
+  syncTimer();
+  renderNoise();
+}
+function stopNoise(timeConstant = 0.35) {
+  if (noise.layer) { retireLayer(noise.layer, timeConstant); noise.layer = null; }
+  noise.on = false;
+  noise.fading = false;
+  clearTimeout(noise.sleepTimer);
+  if (noise.ctx) noise.sleepTimer = setTimeout(() => {
+    if (!noise.on && noise.ctx.state === 'running') noise.ctx.suspend().catch(() => {});   // saves battery
+  }, timeConstant * 7000 + 500);
+  syncTimer();
+  renderNoise();
+}
+function startWantedNoise() { if (noise.want !== 'off' && !noise.on) startNoise(noise.want); }
+
+function resetFadeGain() {
+  const g = noise.fade.gain, t = noise.ctx.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(1, t);
+}
+function fadeNoiseOut(seconds) {
+  noise.fading = true;
+  const g = noise.fade.gain, t = noise.ctx.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(0.0001, t + Math.max(0.2, seconds));
+}
+function cancelNoiseFade() {
+  if (!noise.fading) return;
+  noise.fading = false;
+  const g = noise.fade.gain, t = noise.ctx.currentTime, v = g.value;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(v, t);
+  g.linearRampToValueAtTime(1, t + 0.8);
+}
+function applyNoiseVolume() {
+  if (noise.ctx) noise.volume.gain.setTargetAtTime(noiseLevel(), noise.ctx.currentTime, 0.06);
+}
+
+/* =====================================================================
+   Staying alive: wake lock, silent track (for headset and lock-screen keys), media session
+   ===================================================================== */
+const wake = { want: false, lock: null, pending: false, warned: false };
+async function acquireWake() {
+  wake.want = true;
+  if (wake.lock || wake.pending || document.visibilityState !== 'visible') return;
+  if (!('wakeLock' in navigator)) { warnWake(); return; }
+  wake.pending = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!wake.want) lock.release().catch(() => {});
+    else {
+      wake.lock = lock;
+      lock.addEventListener('release', () => { if (wake.lock === lock) wake.lock = null; });
+    }
+  } catch (_) { warnWake(); }
+  wake.pending = false;
+}
+function releaseWake() {
+  wake.want = false;
+  if (wake.lock) { const l = wake.lock; wake.lock = null; l.release().catch(() => {}); }
+}
+function warnWake() {
+  if (wake.warned || document.visibilityState !== 'visible') return;
+  wake.warned = true;
+  showNotice('הדפדפן לא מאפשר להשאיר את המסך דולק. כדי שההשמעה לא תיפסק, הארך את זמן כיבוי המסך בהגדרות הטלפון.', { ms: 12000 });
+}
+
+/* speechSynthesis alone does not give a page media keys on Android, a playing <audio> does */
+let silentTrack = null;
+function primeKeepAlive() {
+  if (silentTrack) return;
+  try {
+    const rate = 8000, samples = rate * 12;
+    const bytes = new Uint8Array(44 + samples).fill(128);
+    const view = new DataView(bytes.buffer);
+    const str = (at, s) => { for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); view.setUint32(4, 36 + samples, true); str(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+    str(36, 'data'); view.setUint32(40, samples, true);
+    silentTrack = new Audio(URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })));
+    silentTrack.loop = true;
+  } catch (_) { silentTrack = null; }
+}
+function keepAlive(on) {
+  if (!silentTrack) return;
+  if (on) { if (silentTrack.paused) { const p = silentTrack.play(); if (p) p.catch(() => {}); } }
+  else if (!silentTrack.paused) silentTrack.pause();
+}
+
+const media = 'mediaSession' in navigator ? navigator.mediaSession : null;
+let artwork = null;
+function makeArtwork() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#6f86bd'; g.beginPath(); g.arc(120, 112, 58, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#000'; g.beginPath(); g.arc(146, 94, 52, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 17; i++) {
+      g.fillStyle = i % 2 ? '#8672ad' : '#5d73a8';
+      const h = 10 + (i * 37 % 26);
+      g.fillRect(54 + i * 9, 212 - h / 2, 4, h);
+    }
+    artwork = [{ src: c.toDataURL('image/png'), sizes: '256x256', type: 'image/png' }];
+  } catch (_) { artwork = []; }
+}
+function updateMediaMetadata() {
+  if (!media || !S.ep || typeof MediaMetadata === 'undefined') return;
+  if (!artwork) makeArtwork();
+  const t = S.ep.turns[S.ep.idx];
+  try { media.metadata = new MediaMetadata({ title: S.ep.topic, artist: t.name, album: 'פודקאסט הלילה', artwork }); } catch (_) { /* optional */ }
+}
+function updateMediaState() {
+  if (!media) return;
+  try { media.playbackState = isRunning() ? 'playing' : S.status === 'paused' || S.status === 'stopped' ? 'paused' : 'none'; } catch (_) { /* optional */ }
+}
+function wireMediaSession() {
+  if (!media) return;
+  const on = (name, fn) => { try { media.setActionHandler(name, fn); } catch (_) { /* action not supported */ } };
+  on('play', () => { if (S.status === 'paused' || S.status === 'stopped') resumePlayback(); });
+  on('pause', pausePlayback);
+  on('nexttrack', () => stepTurn(1));
+  on('previoustrack', () => stepTurn(-1));
+  on('stop', stopPlayback);
+}
+
+/* =====================================================================
+   Voice input for the topic
+   ===================================================================== */
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const KEYBOARD_TIP = ' אפשר להשתמש במיקרופון של המקלדת.';
+let listening = null;
+let listenGuard = 0;
+
+function micIdle() {
+  clearTimeout(listenGuard);
+  listening = null;
+  el.btnMic.setAttribute('aria-pressed', 'false');
+  el.micText.textContent = 'הקלט';
+  noise.duck = 1;
+  applyNoiseVolume();
+}
+function stopListening() {
+  if (!listening) return;
+  const r = listening;
+  micIdle();
+  try { r.abort(); } catch (_) { /* already closed */ }
+}
+function toggleListening() {
+  if (listening) { try { listening.stop(); } catch (_) { stopListening(); } return; }
+  if (!Recognition) { showNotice('הדפדפן הזה לא תומך בהקלטת נושא.' + KEYBOARD_TIP, { ms: 9000 }); return; }
+  pausePlayback();
+  hideNotice();
+  let r;
+  try {
+    r = new Recognition();
+    r.lang = 'he-IL';
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+  } catch (_) { showNotice('לא הצלחתי להפעיל את המיקרופון.' + KEYBOARD_TIP, { ms: 9000 }); return; }
+
+  let failed = false;
+  r.onresult = ev => {
+    if (listening !== r) return;
+    let text = '';
+    for (let i = 0; i < ev.results.length; i++) {
+      const part = String((ev.results[i][0] && ev.results[i][0].transcript) || '').trim();
+      if (!part) continue;
+      // Android repeats earlier words in later results
+      text = part.startsWith(text) ? part : text + ' ' + part;
+    }
+    if (text.trim()) el.topic.value = text.trim().slice(0, 400);
+  };
+  r.onerror = ev => {
+    if (listening !== r) return;
+    const code = ev.error;
+    if (code === 'aborted') return;
+    failed = true;
+    const msg =
+      (code === 'not-allowed' || code === 'service-not-allowed')
+        ? (window.isSecureContext
+          ? 'אין הרשאה למיקרופון. אשר אותה בהגדרות האתר ב־Chrome.' + KEYBOARD_TIP
+          : 'המיקרופון עובד רק כשהדף נפתח מכתובת HTTPS.' + KEYBOARD_TIP)
+      : code === 'no-speech' ? 'לא שמעתי כלום. לחץ שוב ודבר קרוב לטלפון.'
+      : code === 'audio-capture' ? 'לא נמצא מיקרופון פעיל.'
+      : code === 'network' ? 'זיהוי הדיבור צריך חיבור לאינטרנט.'
+      : 'זיהוי הדיבור לא הצליח.' + KEYBOARD_TIP;
+    showNotice(msg, { ms: 9000 });
+  };
+  r.onend = () => { if (listening === r) micIdle(); };
+  try { r.start(); } catch (_) {
+    if (!failed) showNotice('לא הצלחתי להפעיל את המיקרופון.' + KEYBOARD_TIP, { ms: 9000 });
+    return;
+  }
+  listening = r;
+  el.btnMic.setAttribute('aria-pressed', 'true');
+  el.micText.textContent = 'מקשיב';
+  noise.duck = 0.15;
+  applyNoiseVolume();
+  clearTimeout(listenGuard);
+  listenGuard = setTimeout(stopListening, 30000);
+}
+
+/* =====================================================================
+   Rendering
+   ===================================================================== */
+let dialKey = '';
+function renderDial(ep, seeking) {
+  el.dial.classList.toggle('seek', !!seeking);
+  const key = seeking ? 'seek' : ep ? ep.id + ':' + ep.turns.length : '';
+  if (key !== dialKey) {
+    dialKey = key;
+    el.scale.textContent = '';
+    const frag = document.createDocumentFragment();
+    const count = seeking ? 70 : ep ? ep.turns.length : 0;
+    for (let i = 0; i < count; i++) {
+      const tickEl = document.createElement('i');
+      if (seeking) tickEl.style.height = (8 + (i * 29 % 17)) + 'px';
+      else {
+        tickEl.dataset.s = ep.turns[i].speaker;
+        tickEl.style.height = Math.round(10 + clamp(ep.turns[i].text.length / 200, 0, 1) * 34) + 'px';
+      }
+      frag.append(tickEl);
+    }
+    el.scale.append(frag);
+  }
+  if (seeking || !ep) { el.scale.style.transform = ''; return; }
+  const ticks = el.scale.children;
+  for (let i = 0; i < ticks.length; i++) ticks[i].classList.toggle('past', i < ep.idx);
+  el.scale.style.transform = 'translateX(' + ep.idx * TICK_PX + 'px)';
+}
+
+function renderProgress() {
+  const ep = S.ep;
+  if (S.status === 'loading') { el.progress.textContent = 'כותב את הפתיחה…'; el.dial.removeAttribute('aria-valuenow'); return; }
+  if (!ep) { el.progress.textContent = ''; return; }
+  const place = 'תור ' + (ep.idx + 1) + ' מתוך ' + ep.turns.length;
+  const ended = ep.complete && ep.atEnd && S.status === 'stopped';
+  el.progress.textContent = S.status === 'buffering' ? 'מכין את ההמשך…'
+    : ended ? place + ', הפרק הסתיים'
+    : S.status === 'stopped' ? place + ', נעצר'
+    : S.status === 'paused' ? place + ', מושהה'
+    : isFetchingNext ? place + ', ההמשך בדרך'
+    : place;
+  el.dial.setAttribute('aria-valuemax', String(ep.turns.length));
+  el.dial.setAttribute('aria-valuenow', String(ep.idx + 1));
+  el.dial.setAttribute('aria-valuetext', place);
+}
+
+function setWho(name, role) {
+  el.who.textContent = name;
+  if (role) {
+    const small = document.createElement('small');
+    small.textContent = role;
+    el.who.append(small);
+  }
+}
+
+function renderTurn() {
+  const ep = S.ep;
+  el.stage.hidden = !(ep || S.status === 'loading');
+  if (S.status === 'loading') {
+    el.stage.dataset.speaker = '';
+    el.stage.dataset.dim = '1';
+    setWho('פרק חדש', '');
+    el.line.textContent = S.loadingText;
+    renderDial(null, true);
+  } else if (ep) {
+    const t = ep.turns[ep.idx];
+    el.stage.dataset.speaker = t.speaker;
+    el.stage.dataset.dim = S.status === 'playing' ? '0' : '1';
+    setWho(t.name, t.speaker === 'A' ? STYLES[ep.style].roleA : STYLES[ep.style].roleB);
+    el.line.textContent = t.text;
+    renderDial(ep, false);
+  }
+  renderProgress();
+  renderBlackout();
+}
+
+function renderControls() {
+  const st = S.status;
+  const active = st === 'playing' || st === 'buffering';
+  const has = !!S.ep && st !== 'loading';
+  el.dock.hidden = !(S.ep || st === 'loading');
+  document.documentElement.style.setProperty('--dock-h', el.dock.hidden ? '0px' : '86px');
+  el.playIcon.setAttribute('href', active || st === 'loading' ? '#i-pause' : '#i-play');
+  el.playText.textContent = active || st === 'loading' ? 'השהה' : 'המשך';
+  el.btnPlay.disabled = !has;
+  el.btnPrev.disabled = !has;
+  el.btnNext.disabled = !has;
+  el.btnStop.disabled = !(active || st === 'loading' || st === 'paused');
+  el.btnCreate.disabled = st === 'loading';
+  el.btnCreate.textContent = st === 'loading' ? 'יוצר…' : 'צור והפעל';
+}
+
+const clockText = ms => {
+  const s = Math.ceil(ms / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+function renderTimer() {
+  const live = timer.minutes > 0 && timer.deadline > 0;
+  const text = live ? clockText(timerRemaining()) : '';
+  el.stageTimer.hidden = !live;
+  el.stageTimer.textContent = text;
+  const frozen = timer.minutes > 0 && !live;
+  el.timerText.style.direction = frozen ? 'rtl' : 'ltr';
+  el.timerText.textContent = live ? text
+    : !frozen ? ''
+    : timer.left < timer.minutes * 60000 ? 'מושהה, נותרו ' + clockText(timer.left)
+    : 'יתחיל עם ההפעלה';
+}
+function renderNoise() {
+  el.noiseHint.hidden = !(noise.want !== 'off' && !noise.on);
+}
+
+/* ---------- history list ---------- */
+function makeButton(label, cls, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = cls;
+  b.textContent = label;
+  b.addEventListener('click', fn);
+  return b;
+}
+function renderHistory() {
+  el.historyList.textContent = '';
+  if (!history.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'עוד אין פרקים. כל פרק שתיצור יישמר כאן, ותוכל להמשיך אותו מהמקום שבו נרדמת.';
+    el.historyList.append(p);
+    return;
+  }
+  const fmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  for (const ep of history) {
+    const box = document.createElement('article');
+    box.className = 'ep';
+    const title = document.createElement('p');
+    title.className = 'ep-title';
+    title.textContent = ep.topic;
+    const meta = document.createElement('p');
+    meta.className = 'ep-meta';
+    meta.textContent = STYLES[ep.style].label + ', ' + fmt.format(new Date(ep.date));
+    const place = document.createElement('p');
+    place.className = 'ep-meta';
+    const finished = ep.complete && ep.atEnd && ep.idx === ep.turns.length - 1;
+    place.textContent = finished ? 'הושמע עד הסוף' : 'תור ' + (ep.idx + 1) + ' מתוך ' + ep.turns.length;
+    const row = document.createElement('div');
+    row.className = 'ep-btns';
+    row.append(
+      makeButton(finished ? 'המשך את השיחה' : 'המשך מאיפה שעצרתי', 'quiet', () => { closeDialog(el.dlgHistory); playEpisode(ep, false); }),
+      makeButton('הפעל מההתחלה', 'quiet', () => { closeDialog(el.dlgHistory); playEpisode(ep, true); })
+    );
+    const del = makeButton('מחק', 'quiet del', () => {
+      if (!del.classList.contains('sure')) {
+        del.classList.add('sure');
+        del.textContent = 'למחוק?';
+        setTimeout(() => { del.classList.remove('sure'); del.textContent = 'מחק'; }, 3500);
+        return;
+      }
+      deleteEpisode(ep);
+    });
+    row.append(del);
+    box.append(title, meta, place, row);
+    el.historyList.append(box);
+  }
+}
+function deleteEpisode(ep) {
+  const at = history.indexOf(ep);
+  if (at >= 0) history.splice(at, 1);
+  if (S.ep === ep) {
+    if (S.status === 'loading') S.ep = null;       // a new episode is on its way, keep loading it
+    else {
+      abortRequests();
+      haltSpeech();
+      S.ep = null;
+      setStatus('idle');
+      if (!noise.on) rewindTimer();
+      hideNotice();
+    }
+    renderTurn();
+    renderControls();
+  }
+  saveHistory();
+  renderHistory();
+}
+
+/* =====================================================================
+   Dialogs
+   ===================================================================== */
+function openDialog(d) { if (!d.open) d.showModal(); }
+function closeDialog(d) { if (d.open) d.close(); }
+for (const d of [el.dlgHistory, el.dlgSettings]) {
+  let downOnBackdrop = false;
+  d.addEventListener('pointerdown', ev => { downOnBackdrop = ev.target === d; });
+  d.addEventListener('click', ev => { if (ev.target === d && downOnBackdrop) closeDialog(d); });
+  d.querySelector('[data-close]').addEventListener('click', () => closeDialog(d));
+}
+
+function openSettings(message) {
+  loadVoices();
+  el.apiKey.value = settings.apiKey;
+  el.model.value = settings.model;
+  setReveal(false);
+  setTestResult(message || '', message ? 0 : null);
+  el.modelPicks.hidden = true;
+  openDialog(el.dlgSettings);
+  if (message) el.apiKey.focus();
+}
+el.dlgSettings.addEventListener('close', () => {
+  stopTest();
+  setReveal(false);
+  if (previewId && previewId === playSessionId) haltSpeech();
+  previewId = 0;
+});
+
+function setReveal(on) {
+  el.apiKey.type = on ? 'text' : 'password';
+  el.btnReveal.textContent = on ? 'הסתר' : 'הצג';
+  el.btnReveal.setAttribute('aria-pressed', String(on));
+}
+function setTestResult(text, ok) {
+  el.testResult.hidden = !text;
+  el.testResult.textContent = text;
+  if (ok === null) delete el.testResult.dataset.ok; else el.testResult.dataset.ok = String(ok);
+}
+
+/* ---------- connection test ---------- */
+let testAbort = null;
+function stopTest() {
+  if (testAbort) { testAbort.abort(); testAbort = null; }
+  el.btnTest.disabled = false;
+  el.btnTest.textContent = 'בדוק חיבור';
+}
+async function testConnection() {
+  stopTest();
+  el.modelPicks.hidden = true;
+  if (!settings.apiKey.trim()) { setTestResult('הדבק קודם מפתח API.', 0); el.apiKey.focus(); return; }
+  const ctrl = testAbort = new AbortController();
+  el.btnTest.disabled = true;
+  el.btnTest.textContent = 'בודק…';
+  setTestResult('', null);
+  let text, ok = 0, offerModels = false;
+  try {
+    await callGemini({ prompt: 'ענה במילה אחת: תקין', maxTokens: 64, signal: ctrl.signal, timeoutMs: 20000 });
+    ok = 1;
+    text = 'החיבור תקין. המודל ' + modelName() + ' עונה.';
+  } catch (err) {
+    if (err.aborted) return;
+    text = err.message;
+    offerModels = err.kind === 'model';
+  }
+  if (testAbort !== ctrl) return;
+  setTestResult(text, ok);
+  if (offerModels) await suggestModels(ctrl);
+  if (testAbort === ctrl) stopTest();
+}
+async function suggestModels(ctrl) {
+  let names = [];
+  try {
+    const res = await fetchJson(API_ROOT + 'models?pageSize=1000', { headers: { 'x-goog-api-key': settings.apiKey.trim() } }, ctrl.signal, 15000);
+    const list = res.ok && res.data && Array.isArray(res.data.models) ? res.data.models : [];
+    const version = n => Number((n.match(/^gemini-([\d.]+)/) || [])[1]) || 0;
+    names = list
+      .filter(m => m && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|audio|live|embed|robot|computer|exp|preview|-\d{3}$/.test(n) && n !== modelName())
+      .sort((a, b) => version(b) - version(a))
+      .slice(0, 4);
+  } catch (_) { names = []; }
+  if (testAbort !== ctrl || !names.length) return;
+  setTestResult(el.testResult.textContent + ' אפשר לעבור לאחד מאלה:', 0);
+  el.modelPicks.textContent = '';
+  for (const n of names) {
+    const b = makeButton(n, 'quiet ltr', () => {
+      settings.model = n;
+      el.model.value = n;
+      S.fetchError = null;
+      saveSettings();
+      testConnection();
+    });
+    el.modelPicks.append(b);
+  }
+  el.modelPicks.hidden = false;
+}
+
+/* ---------- voice preview ---------- */
+let previewId = 0;   // session id of a running voice sample
+function previewVoice(speaker) {
+  if (!synth) { setTestResult('הדפדפן הזה לא תומך בהקראה.', 0); return; }
+  pausePlayback();
+  unlockFromTap();
+  const id = previewId = haltSpeech();
+  speakTimer = setTimeout(() => {
+    speakTimer = 0;
+    if (id !== playSessionId) return;
+    const u = new SpeechSynthesisUtterance(speaker === 'A' ? 'ככה אני נשמע בלילה. נעים להכיר.' : 'וככה אני נשמעת. על מה נדבר הלילה?');
+    dressUtterance(u, speaker, 1, false);
+    const done = () => { if (activeUtterance === u) { activeUtterance = null; previewId = 0; } };
+    u.onend = done;
+    u.onerror = done;
+    activeUtterance = u;
+    try { synth.speak(u); } catch (_) { done(); }
+  }, CANCEL_GUARD_MS + 20);
+}
+
+/* =====================================================================
+   Sleep screen
+   ===================================================================== */
+const night = { on: false, fullscreen: false, lastTap: 0, minute: -1, hintTimer: 0, leaving: 0 };
+
+function openBlackout() {
+  closeDialog(el.dlgHistory);
+  closeDialog(el.dlgSettings);
+  stopListening();
+  clearTimeout(night.leaving);
+  night.on = true;
+  night.lastTap = 0;
+  night.minute = -1;
+  el.blackout.style.opacity = '';
+  el.blackout.hidden = false;
+  el.app.inert = true;
+  el.boHint.classList.remove('gone');
+  clearTimeout(night.hintTimer);
+  night.hintTimer = setTimeout(() => el.boHint.classList.add('gone'), 5000);
+  renderBlackout();
+  el.blackout.focus({ preventScroll: true });
+  const root = document.documentElement;
+  if (root.requestFullscreen && !document.fullscreenElement) {
+    try {
+      const p = root.requestFullscreen({ navigationUI: 'hide' });
+      if (p) p.then(() => {
+        if (night.on) night.fullscreen = true;
+        else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }).catch(() => {});
+    } catch (_) { /* full screen is a bonus */ }
+  }
+}
+function closeBlackout() {
+  if (!night.on) return;
+  night.on = false;
+  clearTimeout(night.hintTimer);
+  if (night.fullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  night.fullscreen = false;
+  // Keep the cover for a moment so an extra tap does not hit a button underneath.
+  night.leaving = setTimeout(() => {
+    el.blackout.hidden = true;
+    el.app.inert = false;
+  }, 300);
+}
+function renderBlackout() {
+  if (!night.on) return;
+  const d = new Date();
+  const left = timerRemaining();
+  el.boTime.textContent = timer.deadline
+    ? (left > 60000 ? 'עוד ' + Math.ceil(left / 60000) + ' דק׳' : 'פחות מדקה')
+    : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  el.boWho.textContent = S.status === 'playing' && S.ep ? S.ep.turns[S.ep.idx].name
+    : S.status === 'paused' ? 'מושהה'
+    : S.status === 'loading' || S.status === 'buffering' ? 'רגע' : '';
+  if (d.getMinutes() !== night.minute) {
+    night.minute = d.getMinutes();
+    el.blackoutText.style.left = (50 + (Math.random() * 28 - 14)).toFixed(1) + '%';
+    el.blackoutText.style.top = (50 + (Math.random() * 36 - 18)).toFixed(1) + '%';
+  }
+}
+function blackoutTap() {
+  if (!night.on) return;
+  const t = now();
+  if (t - night.lastTap < 450) { closeBlackout(); return; }
+  night.lastTap = t;
+  el.boHint.classList.remove('gone');
+  clearTimeout(night.hintTimer);
+  night.hintTimer = setTimeout(() => el.boHint.classList.add('gone'), 2500);
+}
+
+/* =====================================================================
+   Wiring
+   ===================================================================== */
+function checkRadio(name, value) {
+  const input = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+  if (input) input.checked = true;
+}
+function onRadio(name, eventName, fn) {
+  for (const input of document.querySelectorAll('input[name="' + name + '"]')) input.addEventListener(eventName, () => fn(input.value));
+}
+
+let topicBag = [];
+function surprise() {
+  if (!topicBag.length) topicBag = TOPICS.filter(t => t !== el.topic.value);
+  el.topic.value = topicBag.splice(Math.floor(Math.random() * topicBag.length), 1)[0];
+}
+
+el.btnCreate.addEventListener('click', createAndPlay);
+el.btnSurprise.addEventListener('click', () => { stopListening(); surprise(); });
+el.btnMic.addEventListener('click', toggleListening);
+el.btnPlay.addEventListener('click', togglePlay);
+el.btnPrev.addEventListener('click', () => stepTurn(-1));
+el.btnNext.addEventListener('click', () => stepTurn(1));
+el.btnStop.addEventListener('click', stopPlayback);
+el.btnSleep.addEventListener('click', openBlackout);
+el.btnSleep2.addEventListener('click', openBlackout);
+el.btnHistory.addEventListener('click', () => { renderHistory(); openDialog(el.dlgHistory); });
+el.btnSettings.addEventListener('click', () => openSettings());
+el.noticeClose.addEventListener('click', hideNotice);
+el.noticeAct.addEventListener('click', () => { const fn = noticeAction; hideNotice(); if (fn) fn(); });
+
+onRadio('style', 'change', v => { prefs.style = v; savePrefs(); });
+onRadio('length', 'change', v => { prefs.length = v; savePrefs(); });
+onRadio('timer', 'click', v => { prefs.timer = Number(v); savePrefs(); setTimer(prefs.timer); });   // tapping again restarts the countdown
+onRadio('noise', 'change', v => {
+  prefs.noise = noise.want = v;
+  savePrefs();
+  if (v === 'off') stopNoise(); else startNoise(v);
+});
+el.noiseVol.addEventListener('input', () => {
+  prefs.noiseVol = Number(el.noiseVol.value);
+  el.noiseVolOut.textContent = prefs.noiseVol + '%';
+  applyNoiseVolume();
+});
+el.noiseVol.addEventListener('change', savePrefs);
+
+el.apiKey.addEventListener('input', () => { settings.apiKey = el.apiKey.value.trim(); S.fetchError = null; saveSettings(); });
+el.model.addEventListener('input', () => { settings.model = el.model.value.trim(); S.fetchError = null; saveSettings(); });
+el.model.addEventListener('blur', () => {
+  if (!el.model.value.trim()) { settings.model = DEFAULT_MODEL; el.model.value = DEFAULT_MODEL; saveSettings(); }
+});
+el.btnReveal.addEventListener('click', () => setReveal(el.apiKey.type === 'password'));
+el.btnTest.addEventListener('click', testConnection);
+el.voiceA.addEventListener('change', () => { settings.voiceA = el.voiceA.value; saveSettings(); });
+el.voiceB.addEventListener('change', () => { settings.voiceB = el.voiceB.value; saveSettings(); });
+el.tryA.addEventListener('click', () => previewVoice('A'));
+el.tryB.addEventListener('click', () => previewVoice('B'));
+el.rate.addEventListener('input', () => {
+  settings.rate = Number(el.rate.value);
+  el.rateOut.textContent = settings.rate.toFixed(2);
+  saveSettings();
+});
+
+el.blackout.addEventListener('click', blackoutTap);
+el.blackout.addEventListener('contextmenu', ev => ev.preventDefault());
+el.blackout.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); closeBlackout(); }
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && night.on && night.fullscreen) { night.fullscreen = false; closeBlackout(); }   // phone "back" gesture
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  loadVoices();
+  if (wake.want) acquireWake();
+  if (noise.on && noise.ctx && noise.ctx.state !== 'running') noise.ctx.resume().catch(() => {});
+  tick();
+  // If the system silenced the line while we were away, say it again.
+  if (S.status === 'playing') {
+    const id = playSessionId;
+    setTimeout(() => {
+      if (id !== playSessionId || S.status !== 'playing' || speakTimer) return;
+      if (respeakWhenVisible || (!synth.speaking && !synth.pending)) startAtCurrent();
+    }, 700);
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (S.status === 'playing' || S.status === 'buffering') pausePlayback(); else haltSpeech();
+  saveHistory();
+});
+
+/* ---------- start ---------- */
+checkRadio('style', prefs.style);
+checkRadio('length', prefs.length);
+checkRadio('timer', prefs.timer);
+checkRadio('noise', prefs.noise);
+el.noiseVol.value = prefs.noiseVol;
+el.noiseVolOut.textContent = prefs.noiseVol + '%';
+el.rate.value = settings.rate;
+el.rateOut.textContent = settings.rate.toFixed(2);
+if (!store.persistent) el.storeHint.textContent = 'שים לב: הדפדפן חוסם שמירה בקובץ מקומי, ולכן המפתח וההיסטוריה יימחקו בסגירה.';
+
+fillVoiceSelects();
+if (synth) {
+  loadVoices();
+  synth.onvoiceschanged = loadVoices;
+  for (const ms of [250, 1000, 3000]) setTimeout(loadVoices, ms);
+}
+wireMediaSession();
+renderControls();
+renderTurn();
+renderTimer();
+renderNoise();
+setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
